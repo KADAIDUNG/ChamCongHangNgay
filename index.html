@@ -1,0 +1,2756 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chấm Công Kho" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1F4E79" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231F4E79'/><text x='50' y='67' font-size='54' text-anchor='middle'>📋</text></svg>" />
+  <title>Quản Lý Chấm Công &amp; Nhân Sự Kho</title>
+  <style>
+    :root {
+      --primary: #1F4E79;
+      --primary-hover: #173B5C;
+      --primary-soft: #EBF3FA;
+      --bg: #F3F6FA;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --warning: #D97706;
+      --warning-bg: #FFFBEB;
+      --warning-border: #FDE68A;
+      --info: #2563EB;
+      --info-bg: #EFF6FF;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, #163A5C 0%, #1F4E79 60%, #276296 100%);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-md);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px 0;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .status-dot.live { background: #34D399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25); }
+    .status-dot.demo { background: #FBBF24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.24); }
+
+    /* Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .nav-tab:hover { color: #fff; background: rgba(255, 255, 255, 0.08); border-radius: 8px 8px 0 0; }
+    .nav-tab.active {
+      color: #fff;
+      border-bottom-color: #60A5FA;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .date-picker-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .date-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+    }
+    .date-input:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
+
+    .date-display {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      padding: 0 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-success { background: var(--success-bg); color: var(--success); border: 1px solid var(--success-border); }
+    .pill-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+    .pill-warning { background: var(--warning-bg); color: var(--warning); border: 1px solid var(--warning-border); }
+    .pill-info { background: var(--info-bg); color: var(--info); border: 1px solid #BFDBFE; }
+    .pill-neutral { background: #F1F5F9; color: var(--text-secondary); border: 1px solid var(--border); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #F8FAFC; border-color: #94A3B8; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-icon { padding: 8px 10px; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    .btn-success:hover { background: #047857; border-color: #047857; }
+
+    .btn-soft-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #BFDBFE;
+    }
+    .btn-soft-primary:hover { background: #DBEAFE; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 26px; font-weight: 800; line-height: 1.15; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .kpi-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input, .select {
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+    }
+    .input:focus, .select:focus { outline: 2px solid rgba(31, 78, 121, 0.2); border-color: var(--primary); }
+    .search-input { width: 250px; max-width: 100%; }
+
+    .filter-chips {
+      display: inline-flex;
+      background: #F1F5F9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .chip-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: #F8FAFC;
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr { transition: background 0.12s; }
+    tbody tr:hover { background: #F8FAFC; }
+    tbody tr.row-off { background: #FFF5F5; }
+    tbody tr.row-off:hover { background: #FEE2E2; }
+
+    .emp-name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13.5px;
+    }
+    .emp-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      background: #F1F5F9;
+      color: #334155;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    /* Segmented Attendance Toggle */
+    .seg-toggle {
+      display: inline-flex;
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .seg-btn.active-work {
+      background: var(--success);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.35);
+    }
+    .seg-btn.active-off {
+      background: var(--danger);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(220, 38, 38, 0.35);
+    }
+
+    /* Cell Inline Inputs */
+    .cell-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 195px;
+    }
+
+    .cell-input-row {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .cell-input {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .cell-input:focus { outline: 2px solid rgba(31, 78, 121, 0.2); border-color: var(--primary); }
+    .cell-input.empty-off { border-color: #FCA5A5; background: #FFFBFB; }
+
+    .quick-tags {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .quick-tag {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .quick-tag:hover { background: var(--primary-soft); color: var(--primary); border-color: #93C5FD; }
+
+    /* Sticky Bottom Save Bar */
+    .save-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #0F172A;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.22);
+      transform: translateY(110%);
+      transition: transform 0.2s ease;
+    }
+    .save-bar.visible { transform: translateY(0); }
+
+    .save-bar-inner {
+      max-width: 1240px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Progress Bar in Summary */
+    .ratio-bar {
+      width: 120px;
+      height: 8px;
+      background: #FEE2E2;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .ratio-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #F8FAFC;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+
+    /* Supporter Picker List */
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .picker-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.12s;
+    }
+    .picker-item:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .picker-item.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+
+    .report-box {
+      width: 100%;
+      min-height: 240px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #F8FAFC;
+      color: var(--text);
+      resize: vertical;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0F172A;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: slideIn 0.2s ease;
+    }
+    .toast.success { background: #065F46; }
+    .toast.error { background: #991B1B; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(243, 246, 250, 0.85);
+      z-index: 70;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .loading-overlay.show { display: flex; }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid #CBD5E1;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-muted);
+    }
+
+    .section-gap { margin-top: 18px; }
+
+    .contact-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-size: 12.5px;
+      display: inline-block;
+    }
+    .contact-link:hover { text-decoration: underline; }
+
+    /* Mobile Bottom Navigation (hidden on desktop) */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+      z-index: 50;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .m-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      font-family: inherit;
+    }
+    .m-nav-btn .m-icon { font-size: 19px; line-height: 1.1; }
+    .m-nav-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .m-nav-badge {
+      position: absolute;
+      top: 2px;
+      right: 16%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+      min-width: 18px;
+      text-align: center;
+    }
+
+    .mobile-note-toggle {
+      display: none;
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 0 0;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      body { padding-bottom: 138px; }
+      .container { padding: 12px; }
+      .topbar-inner { padding: 10px 12px 10px; }
+      .topbar-row { padding-bottom: 0; }
+      .brand-icon { width: 34px; height: 34px; font-size: 17px; }
+      .brand h1 { font-size: 16px; }
+      .brand-sub { font-size: 11px; }
+      .nav-tabs { display: none; }
+      .mobile-bottom-nav { display: grid; }
+      .btn-glass { padding: 6px 9px; font-size: 12px; }
+      .hide-mobile { display: none !important; }
+      .search-input { width: 100%; }
+      .form-grid { grid-template-columns: 1fr; }
+      .picker-grid { grid-template-columns: 1fr; }
+      .kpi-grid { gap: 8px; margin-bottom: 12px; }
+      .kpi-card { padding: 11px 12px; }
+      .kpi-value { font-size: 22px; }
+      .kpi-icon { width: 36px; height: 36px; font-size: 17px; }
+      .date-bar { padding: 12px; gap: 10px; }
+      .date-nav { width: 100%; justify-content: space-between; }
+      .date-bar .toolbar-right { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .date-bar .toolbar-right .btn { width: 100%; padding: 9px 10px; }
+      .toolbar { padding: 12px; }
+      .toolbar-left, .toolbar-right { width: 100%; }
+      .toolbar-left .select { flex: 1; }
+      .filter-chips { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+      .chip-btn { text-align: center; padding: 7px 6px; }
+
+      /* Mobile Card View for Tables (zero horizontal scroll!) */
+      .table-wrap { overflow-x: visible; padding: 8px 10px 12px; background: #F8FAFC; border-radius: 0 0 var(--radius) var(--radius); }
+      table.mobile-cards, table.mobile-cards tbody { display: block; width: 100%; }
+      table.mobile-cards thead { display: none; }
+      table.mobile-cards tr {
+        display: block;
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 10px;
+        box-shadow: var(--shadow-sm);
+      }
+      table.mobile-cards tr.row-off {
+        background: #FFF7F7;
+        border-color: #FCA5A5;
+      }
+      table.mobile-cards tr:last-child { margin-bottom: 0; }
+      table.mobile-cards td {
+        display: block;
+        padding: 0;
+        border: none;
+        width: 100% !important;
+      }
+      table.mobile-cards td.col-idx { display: none; }
+
+      /* Attendance Mobile Card Layout */
+      table.mobile-cards td.col-emp { margin-bottom: 10px; }
+      table.mobile-cards td.col-status { margin-bottom: 8px; }
+      table.mobile-cards td.col-status .seg-toggle { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      table.mobile-cards td.col-status .seg-btn { padding: 9px 10px; font-size: 13.5px; text-align: center; }
+      table.mobile-cards td.col-supporter,
+      table.mobile-cards td.col-note { margin-top: 8px; }
+      table.mobile-cards td.col-supporter::before,
+      table.mobile-cards td.col-note::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 4px;
+      }
+      table.mobile-cards .cell-field { min-width: 0; }
+      table.mobile-cards .cell-input { padding: 9px 11px; font-size: 14px; }
+      table.mobile-cards tr.compact-work td.col-supporter,
+      table.mobile-cards tr.compact-work td.col-note { display: none; }
+      table.mobile-cards tr.compact-work .mobile-note-toggle { display: inline-block; }
+
+      /* Generic Mobile Card Rows (Employees & Summary) */
+      table.mobile-cards td.m-kv {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 5px 0;
+        border-top: 1px dashed #EEF2F7;
+        font-size: 13px;
+      }
+      table.mobile-cards td.m-kv:first-of-type { border-top: none; padding-top: 0; }
+      table.mobile-cards td.m-kv::before {
+        content: attr(data-label);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        min-width: 88px;
+      }
+      table.mobile-cards td.m-kv > * { text-align: right; }
+      table.mobile-cards td.m-actions {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+      }
+      table.mobile-cards td.m-actions .btn { width: 100%; padding: 8px 12px; }
+
+      /* Sticky Save Bar above Mobile Bottom Nav */
+      .save-bar {
+        bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+        padding: 10px 12px;
+      }
+      .save-bar-inner { gap: 8px; }
+      .save-bar-inner > div:last-child { width: 100%; display: flex; gap: 6px; }
+      .save-bar-inner > div:last-child .btn { flex: 1; padding: 9px 10px; }
+
+      .modal { max-height: 92vh; border-radius: 14px 14px 0 0; }
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+    }
+
+    /* Desktop preview toggle for Mobile View */
+    body.force-mobile {
+      max-width: 430px;
+      margin: 0 auto;
+      box-shadow: 0 0 0 100vmax #E2E8F0;
+      padding-bottom: 138px;
+    }
+    body.force-mobile .nav-tabs { display: none; }
+    body.force-mobile .mobile-bottom-nav { display: grid; max-width: 430px; margin: 0 auto; }
+    body.force-mobile .save-bar { max-width: 430px; margin: 0 auto; bottom: 60px; padding: 10px 12px; }
+    body.force-mobile .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    body.force-mobile .date-bar .toolbar-right { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    body.force-mobile .table-wrap { overflow-x: visible; padding: 8px 10px 12px; background: #F8FAFC; }
+    body.force-mobile table.mobile-cards, body.force-mobile table.mobile-cards tbody { display: block; width: 100%; }
+    body.force-mobile table.mobile-cards thead { display: none; }
+    body.force-mobile table.mobile-cards tr {
+      display: block; background: #fff; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow-sm);
+    }
+    body.force-mobile table.mobile-cards tr.row-off { background: #FFF7F7; border-color: #FCA5A5; }
+    body.force-mobile table.mobile-cards td { display: block; padding: 0; border: none; width: 100% !important; }
+    body.force-mobile table.mobile-cards td.col-idx { display: none; }
+    body.force-mobile table.mobile-cards td.col-emp { margin-bottom: 10px; }
+    body.force-mobile table.mobile-cards td.col-status { margin-bottom: 8px; }
+    body.force-mobile table.mobile-cards td.col-status .seg-toggle { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+    body.force-mobile table.mobile-cards td.col-status .seg-btn { padding: 9px 10px; font-size: 13.5px; text-align: center; }
+    body.force-mobile table.mobile-cards td.col-supporter,
+    body.force-mobile table.mobile-cards td.col-note { margin-top: 8px; }
+    body.force-mobile table.mobile-cards td.col-supporter::before,
+    body.force-mobile table.mobile-cards td.col-note::before {
+      content: attr(data-label); display: block; font-size: 11px; font-weight: 700;
+      color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px;
+    }
+    body.force-mobile table.mobile-cards .cell-field { min-width: 0; }
+    body.force-mobile table.mobile-cards tr.compact-work td.col-supporter,
+    body.force-mobile table.mobile-cards tr.compact-work td.col-note { display: none; }
+    body.force-mobile table.mobile-cards tr.compact-work .mobile-note-toggle { display: inline-block; }
+    body.force-mobile table.mobile-cards td.m-kv {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 5px 0; border-top: 1px dashed #EEF2F7; font-size: 13px;
+    }
+    body.force-mobile table.mobile-cards td.m-kv::before {
+      content: attr(data-label); font-size: 11.5px; font-weight: 600; color: var(--text-muted); min-width: 88px;
+    }
+    body.force-mobile table.mobile-cards td.m-actions { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    body.force-mobile table.mobile-cards td.m-actions .btn { width: 100%; }
+    body.force-mobile .hide-mobile { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon">📋</div>
+          <div>
+            <h1>Chấm Công &amp; Nhân Sự Kho</h1>
+            <div class="brand-sub" id="connectionStatus">
+              <span class="status-dot demo"></span>
+              <span>Đang khởi tạo dữ liệu...</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="apiConfigBtn" class="btn-glass" onclick="openApiModal()" title="Kết nối link Web App Google Apps Script">
+            ⚙️ Kết nối Sheet
+          </button>
+          <button id="mobileToggleBtn" class="btn-glass hide-mobile" onclick="toggleMobilePreview()" title="Xem thử giao diện điện thoại">
+            📱 Bản Mobile
+          </button>
+          <a id="openSheetBtn" class="btn-glass" href="#" target="_blank" style="display:none;">
+            📊 Mở Sheet
+          </a>
+          <button class="btn-glass" onclick="reloadData()">🔄 Tải lại</button>
+          <button id="resetDemoBtn" class="btn-glass" onclick="resetPreviewData()" style="display:none;">
+            ↺ Mẫu
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="attendance" onclick="switchTab('attendance')">
+          ✅ Chấm công hằng ngày
+        </button>
+        <button class="nav-tab" data-tab="employees" onclick="switchTab('employees')">
+          👥 Nhân sự <span class="tab-badge" id="empCountBadge">0</span>
+        </button>
+        <button class="nav-tab" data-tab="summary" onclick="switchTab('summary')">
+          📈 Tổng hợp &amp; Lịch sử <span class="tab-badge" id="dayCountBadge">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Banner hướng dẫn kết nối Google Sheet khi chưa cấu hình API URL -->
+    <div id="demoBanner" class="card" style="display:none;padding:12px 16px;margin-bottom:14px;background:var(--warning-bg);border-color:var(--warning-border);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="font-size:13px;color:#92400E;">
+          <strong>💡 Đang chạy dữ liệu mẫu dùng thử:</strong> Bấm <strong>⚙️ Kết nối Sheet</strong> và dán đường link Web App từ Google Apps Script để đồng bộ trực tiếp 2 chiều với Google Sheet thật của bạn.
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openApiModal()">⚙️ Kết nối Google Sheet ngay</button>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 1: CHẤM CÔNG HẰNG NGÀY ==================== -->
+    <section id="tab-attendance" class="tab-panel active">
+
+      <!-- Date Control Bar -->
+      <div class="card date-bar">
+        <div class="date-nav">
+          <button class="btn btn-icon" onclick="shiftDate(-1)" title="Ngày trước">◀</button>
+          <input type="date" id="attDateInput" class="date-input" onchange="onDateChange(this.value)" />
+          <button class="btn btn-icon" onclick="shiftDate(1)" title="Ngày sau">▶</button>
+          <button class="btn btn-soft-primary btn-sm" onclick="goToday()">Hôm nay</button>
+          <span class="date-display" id="attDateFriendly"></span>
+          <span id="dateSavedPill" class="pill pill-neutral">Chưa kiểm tra</span>
+          <span id="dirtyPill" class="pill pill-warning" style="display:none;">● Có thay đổi chưa lưu</span>
+        </div>
+        <div class="toolbar-right">
+          <button class="btn btn-sm" onclick="copyLastRecordedDay()" title="Sao chép trạng thái & người hỗ trợ từ ngày gần nhất đã lưu">
+            📑 Chép ngày gần nhất
+          </button>
+          <button class="btn btn-sm" onclick="markAllWorking()" title="Đặt tất cả nhân sự đang làm về Đi làm">
+            ✓ Tất cả đi làm
+          </button>
+          <button class="btn btn-soft-primary btn-sm" onclick="openReportModal()">
+            💬 Copy báo cáo Zalo
+          </button>
+          <button class="btn btn-primary" id="topSaveBtn" onclick="saveCurrentAttendance()">
+            💾 Lưu chấm công
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Tổng nhân sự</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+            <div class="kpi-sub" id="kpiDeptSub">Kho &amp; ĐPSX</div>
+          </div>
+          <div class="kpi-icon" style="background:#EBF3FA;color:#1F4E79;">👥</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Đi làm</div>
+            <div class="kpi-value" style="color:var(--success);" id="kpiWork">0</div>
+            <div class="kpi-sub">Đủ quân số ca</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--success-bg);color:var(--success);">✅</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Nghỉ</div>
+            <div class="kpi-value" style="color:var(--danger);" id="kpiOff">0</div>
+            <div class="kpi-sub" id="kpiSupportSub">0 người đã có hỗ trợ</div>
+          </div>
+          <div class="kpi-icon" style="background:var(--danger-bg);color:var(--danger);">📌</div>
+        </div>
+        <div class="kpi-card">
+          <div>
+            <div class="kpi-label">Tỷ lệ đi làm</div>
+            <div class="kpi-value" style="color:var(--primary);" id="kpiRate">0%</div>
+            <div class="kpi-sub" id="kpiDateSub">Trong ngày chọn</div>
+          </div>
+          <div class="kpi-icon" style="background:#EFF6FF;color:#2563EB;">📊</div>
+        </div>
+      </div>
+
+      <!-- Attendance Table Card -->
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" id="attSearch" class="input search-input"
+              placeholder="🔍 Tìm tên, mã NV, chức vụ, hỗ trợ..." oninput="renderAttendanceTable()" />
+            <select id="attDeptFilter" class="select" onchange="renderAttendanceTable()">
+              <option value="">Tất cả phòng ban</option>
+            </select>
+            <div class="filter-chips">
+              <button class="chip-btn active" data-filter="all" onclick="setAttStatusFilter('all', this)">Tất cả</button>
+              <button class="chip-btn" data-filter="Đi làm" onclick="setAttStatusFilter('Đi làm', this)">Đi làm</button>
+              <button class="chip-btn" data-filter="Nghỉ" onclick="setAttStatusFilter('Nghỉ', this)">Nghỉ</button>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <label style="font-size:12.5px;color:var(--text-secondary);display:flex;align-items:center;gap:6px;cursor:pointer;">
+              <input type="checkbox" id="sortOffFirst" onchange="renderAttendanceTable()" />
+              Đưa người nghỉ lên đầu
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="mobile-cards">
+            <thead>
+              <tr>
+                <th style="width:48px;">#</th>
+                <th>Nhân viên</th>
+                <th style="width:170px;">Trạng thái</th>
+                <th>Người hỗ trợ công việc</th>
+                <th>Ghi chú / Lý do nghỉ (Cột F)</th>
+              </tr>
+            </thead>
+            <tbody id="attTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: NHÂN SỰ ==================== -->
+    <section id="tab-employees" class="tab-panel">
+      <div class="kpi-grid" id="empKpiGrid"></div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" id="empSearch" class="input search-input"
+              placeholder="🔍 Tìm mã NV, họ tên, SĐT, email..." oninput="renderEmployeesTable()" />
+            <select id="empDeptFilter" class="select" onchange="renderEmployeesTable()">
+              <option value="">Tất cả phòng ban</option>
+            </select>
+            <select id="empStatusFilter" class="select" onchange="renderEmployeesTable()">
+              <option value="">Tất cả trạng thái</option>
+              <option value="Đang làm">Đang làm</option>
+              <option value="Thử việc">Thử việc</option>
+              <option value="Nghỉ chế độ">Nghỉ chế độ</option>
+              <option value="Nghỉ việc">Nghỉ việc</option>
+            </select>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-sm" onclick="exportEmployeesCsv()">⬇️ Xuất DS CSV</button>
+            <button class="btn btn-primary" onclick="openEmployeeModal(null)">➕ Thêm nhân viên</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="mobile-cards">
+            <thead>
+              <tr>
+                <th>Mã NV</th>
+                <th>Họ và tên</th>
+                <th>Phòng ban / Chức vụ</th>
+                <th>Liên hệ</th>
+                <th class="hide-mobile">Ngày vào làm</th>
+                <th>Trạng thái</th>
+                <th class="hide-mobile">Ghi chú</th>
+                <th style="width:86px;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TỔNG HỢP & LỊCH SỬ ==================== -->
+    <section id="tab-summary" class="tab-panel">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <h3 style="font-size:15px;">📅 Tổng hợp chấm công theo ngày (Tab TongHop)</h3>
+          </div>
+          <div class="toolbar-right">
+            <select id="summaryMonthFilter" class="select" onchange="renderSummaryTab()">
+              <option value="">Tất cả các tháng</option>
+            </select>
+            <button class="btn btn-sm" onclick="exportAttendanceCsv()">⬇️ Xuất lịch sử CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="mobile-cards">
+            <thead>
+              <tr>
+                <th style="width:130px;">Ngày</th>
+                <th style="width:95px;">Đi làm</th>
+                <th style="width:85px;">Nghỉ</th>
+                <th style="width:190px;">Tỷ lệ chuyên cần</th>
+                <th>Danh sách người nghỉ &amp; hỗ trợ</th>
+                <th style="width:120px;">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="dailySummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <h3 style="font-size:15px;">👤 Thống kê chuyên cần từng nhân viên</h3>
+          </div>
+          <div class="toolbar-right">
+            <input type="text" id="empStatSearch" class="input search-input"
+              placeholder="🔍 Lọc tên nhân viên..." oninput="renderEmployeeStats()" />
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="mobile-cards">
+            <thead>
+              <tr>
+                <th>Mã NV</th>
+                <th>Họ và tên</th>
+                <th class="hide-mobile">Phòng ban / Chức vụ</th>
+                <th style="width:95px;">Đi làm</th>
+                <th style="width:85px;">Nghỉ</th>
+                <th style="width:110px;">Chuyên cần</th>
+                <th>Chi tiết ngày nghỉ</th>
+              </tr>
+            </thead>
+            <tbody id="empStatsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng di động">
+    <button class="m-nav-btn active" data-tab="attendance" onclick="switchTab('attendance')">
+      <span class="m-icon">✅</span>
+      <span>Chấm công</span>
+    </button>
+    <button class="m-nav-btn" data-tab="employees" onclick="switchTab('employees')">
+      <span class="m-icon">👥</span>
+      <span>Nhân sự</span>
+      <span class="m-nav-badge" id="mEmpCountBadge">0</span>
+    </button>
+    <button class="m-nav-btn" data-tab="summary" onclick="switchTab('summary')">
+      <span class="m-icon">📈</span>
+      <span>Tổng hợp</span>
+      <span class="m-nav-badge" id="mDayCountBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- Sticky Save Bar -->
+  <div id="saveBar" class="save-bar">
+    <div class="save-bar-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:18px;">⚠️</span>
+        <div>
+          <div style="font-weight:700;font-size:14px;" id="saveBarTitle">Bạn có thay đổi chấm công chưa lưu</div>
+          <div style="font-size:12px;color:#CBD5E1;" id="saveBarSub">Nhấn Lưu chấm công để đồng bộ lên Google Sheet (tab ChamCong &amp; TongHop).</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="discardBtn" class="btn btn-sm" onclick="discardChanges()">Hủy thay đổi</button>
+        <button class="btn btn-success" onclick="saveCurrentAttendance()">💾 Lưu chấm công ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Chọn Người Hỗ Trợ -->
+  <div id="supporterModal" class="modal-backdrop" onclick="if(event.target===this) closeSupporterModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3>🤝 Chọn người hỗ trợ công việc</h3>
+          <div id="supporterModalSub" style="font-size:12px;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <button class="btn btn-sm" onclick="closeSupporterModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Người hỗ trợ đã chọn (có thể sửa trực tiếp):</label>
+          <input type="text" id="supporterDraftInput" placeholder="VD: lyntc, vulh hoặc nhóm phụ kho" />
+        </div>
+        <div style="margin-top:10px;">
+          <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">Nhóm hỗ trợ nhanh:</div>
+          <div class="quick-tags">
+            <button class="quick-tag" onclick="toggleSupporterToken('nhóm phụ kho')">+ nhóm phụ kho</button>
+            <button class="quick-tag" onclick="toggleSupporterToken('anh Phong')">+ anh Phong</button>
+            <button class="quick-tag" onclick="toggleSupporterToken('nhóm nhập liệu')">+ nhóm nhập liệu</button>
+            <button class="quick-tag" onclick="toggleSupporterToken('nhóm quản lý kho')">+ nhóm quản lý kho</button>
+            <button class="quick-tag" onclick="toggleSupporterToken('tổ lái xe nâng')">+ tổ lái xe nâng</button>
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <input type="text" id="supporterSearch" class="input" style="width:100%;"
+            placeholder="🔍 Tìm đồng nghiệp theo tên hoặc mã email..." oninput="renderSupporterPicker()" />
+          <div class="picker-grid" id="supporterPickerGrid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="document.getElementById('supporterDraftInput').value=''; renderSupporterPicker();">Xóa trắng</button>
+        <button class="btn" onclick="closeSupporterModal()">Đóng</button>
+        <button class="btn btn-primary" onclick="applySupporterSelection()">Áp dụng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Báo Cáo Zalo / Teams -->
+  <div id="reportModal" class="modal-backdrop" onclick="if(event.target===this) closeReportModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💬 Báo cáo quân số nhanh (Zalo / Teams / Email)</h3>
+        <button class="btn btn-sm" onclick="closeReportModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:13px;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="rptIncludeDept" checked onchange="updateReportText()" />
+            Kèm chức vụ / phòng ban
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="rptIncludeSupporter" checked onchange="updateReportText()" />
+            Kèm người hỗ trợ &amp; lý do
+          </label>
+        </div>
+        <textarea id="reportTextarea" class="report-box"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeReportModal()">Đóng</button>
+        <button class="btn btn-primary" onclick="copyReportToClipboard()">📋 Copy báo cáo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Thêm / Sửa Nhân Viên -->
+  <div id="employeeModal" class="modal-backdrop" onclick="if(event.target===this) closeEmployeeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="empModalTitle">➕ Thêm nhân viên mới</h3>
+        <button class="btn btn-sm" onclick="closeEmployeeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="empOriginalMaNV" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Mã NV *</label>
+            <input type="text" id="empMaNV" placeholder="VD: 602100" />
+          </div>
+          <div class="form-group">
+            <label>Trạng thái *</label>
+            <select id="empTrangThai">
+              <option value="Đang làm">Đang làm</option>
+              <option value="Thử việc">Thử việc</option>
+              <option value="Nghỉ chế độ">Nghỉ chế độ</option>
+              <option value="Nghỉ việc">Nghỉ việc</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>Họ và tên *</label>
+            <input type="text" id="empHoTen" placeholder="VD: NGUYỄN VĂN A" />
+          </div>
+          <div class="form-group">
+            <label>Phòng ban</label>
+            <input type="text" id="empPhongBan" list="deptList" placeholder="VD: Kho" />
+            <datalist id="deptList"></datalist>
+          </div>
+          <div class="form-group">
+            <label>Chức vụ</label>
+            <input type="text" id="empChucVu" list="roleList" placeholder="VD: Nhân viên quản lý kho" />
+            <datalist id="roleList"></datalist>
+          </div>
+          <div class="form-group">
+            <label>Số điện thoại</label>
+            <input type="text" id="empSdt" placeholder="VD: 0912345678" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="empEmail" placeholder="ten@daidung.vn" />
+          </div>
+          <div class="form-group">
+            <label>Ngày vào làm</label>
+            <input type="date" id="empNgayVaoLam" />
+          </div>
+          <div class="form-group">
+            <label>Ghi chú</label>
+            <input type="text" id="empGhiChu" placeholder="VD: nghỉ thai sản..." />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeEmployeeModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="submitEmployeeForm()">💾 Lưu nhân sự</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Kết nối Google Apps Script API -->
+  <div id="apiModal" class="modal-backdrop" onclick="if(event.target===this) closeApiModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ Kết nối Google Sheet (Apps Script Web App)</h3>
+        <button class="btn btn-sm" onclick="closeApiModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;line-height:1.55;">
+          Dán đường link <strong>Web app URL</strong> sau khi triển khai <code>Code.gs</code> từ Google Apps Script (dạng <code>https://script.google.com/macros/s/.../exec</code>) để đồng bộ trực tiếp 2 chiều với Google Sheet của bạn.
+        </div>
+        <div class="form-group">
+          <label>Google Apps Script Web App URL</label>
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div id="shareLinkWrap" style="margin-top:12px;display:none;padding:10px 12px;background:#F8FAFC;border:1px solid var(--border);border-radius:8px;">
+          <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:6px;">🔗 Link chia sẻ tự động kết nối cho điện thoại / đồng nghiệp:</div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="shareLinkInput" class="cell-input" readonly />
+            <button type="button" class="btn btn-sm btn-soft-primary" onclick="copyShareApiLink()">📋 Copy</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="disconnectApiUrl()">Dùng chế độ mẫu</button>
+        <button class="btn" onclick="closeApiModal()">Đóng</button>
+        <button class="btn btn-primary" onclick="saveApiUrlAndConnect()">🔗 Lưu &amp; Kết nối</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-weight:600;color:var(--primary);font-size:14px;">Đang đồng bộ dữ liệu...</div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    /* =========================================================================
+       CHẾ ĐỘ CHẠY:
+       1. Trong Google Apps Script: gọi google.script.run (đồng bộ 2 chiều)
+       2. Trên GitHub Pages / Mobile PWA đã cấu hình API URL: gọi fetch() tới
+          Google Apps Script Web App (đồng bộ 2 chiều trực tiếp với Google Sheet)
+       3. Chưa cấu hình API URL: chạy dữ liệu mẫu ẩn danh (lưu trình duyệt)
+       ========================================================================= */
+    const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+    const PREVIEW_STORAGE_KEY = 'kho_cham_cong_demo_v2';
+    const API_URL_STORAGE_KEY = 'kho_cham_cong_api_url_v1';
+
+    const REASON_PRESETS = [
+      'Nghỉ phép',
+      'Nghỉ chế độ',
+      'Nghỉ thai sản',
+      'Nghỉ ốm',
+      'Nghỉ không lương',
+      'Đi công tác'
+    ];
+
+    // Dữ liệu mẫu ẩn danh (không chứa thông tin nhân sự thật trên repo công khai)
+    const PREVIEW_SEED_DATA = {
+      spreadsheetName: 'Bản dùng thử (Chưa kết nối Google Sheet)',
+      spreadsheetUrl: '',
+      serverDate: getTodayIso(),
+      employees: [
+        { maNV: '100001', hoTen: 'NGUYỄN VĂN AN', phongBan: 'Kho', chucVu: 'Trưởng phòng', sdt: '0900000001', email: 'annv@example.com', ngayVaoLam: '2024-08-01', trangThai: 'Đang làm', ghiChu: '' },
+        { maNV: '600002', hoTen: 'TRẦN MINH BÌNH', phongBan: 'Kho', chucVu: 'Nhân viên quản lý kho', sdt: '0900000002', email: 'binhtm@example.com', ngayVaoLam: '2025-05-15', trangThai: 'Đang làm', ghiChu: '' },
+        { maNV: '600003', hoTen: 'LÊ THỊ CẨM', phongBan: 'Kho', chucVu: 'Nhân viên nhập liệu', sdt: '0900000003', email: 'camlt@example.com', ngayVaoLam: '2025-01-08', trangThai: 'Nghỉ chế độ', ghiChu: 'nghỉ thai sản' },
+        { maNV: '600004', hoTen: 'PHẠM HOÀNG DŨNG', phongBan: 'Kho', chucVu: 'Nhân viên nhập liệu', sdt: '0900000004', email: 'dungph@example.com', ngayVaoLam: '2026-01-10', trangThai: 'Thử việc', ghiChu: '' },
+        { maNV: '600005', hoTen: 'VÕ QUỐC EM', phongBan: 'Kho', chucVu: 'Thợ Phụ kho', sdt: '0900000005', email: '', ngayVaoLam: '2024-09-04', trangThai: 'Đang làm', ghiChu: '' },
+        { maNV: '600006', hoTen: 'HOÀNG THANH PHONG', phongBan: 'PHÒNG KH & ĐPSX', chucVu: 'Lái xe Nâng', sdt: '0900000006', email: '', ngayVaoLam: '2025-09-17', trangThai: 'Đang làm', ghiChu: '' }
+      ],
+      attendance: [
+        { date: getTodayIso(), maNV: '100001', hoTen: 'NGUYỄN VĂN AN', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' },
+        { date: getTodayIso(), maNV: '600002', hoTen: 'TRẦN MINH BÌNH', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' },
+        { date: getTodayIso(), maNV: '600003', hoTen: 'LÊ THỊ CẨM', trangThai: 'Nghỉ', nguoiHoTro: 'dungph', ghiChu: 'nghỉ thai sản' },
+        { date: getTodayIso(), maNV: '600004', hoTen: 'PHẠM HOÀNG DŨNG', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' },
+        { date: getTodayIso(), maNV: '600005', hoTen: 'VÕ QUỐC EM', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' },
+        { date: getTodayIso(), maNV: '600006', hoTen: 'HOÀNG THANH PHONG', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' }
+      ]
+    };
+
+    const state = {
+      apiUrl: '',
+      spreadsheetName: '',
+      spreadsheetUrl: '',
+      employees: [],
+      attendance: [],
+      selectedDate: '',
+      draftRecords: {},       // map maNV -> { maNV, trangThai, nguoiHoTro, ghiChu }
+      dateAlreadySaved: false,
+      isDirty: false,
+      activeTab: 'attendance',
+      attStatusFilter: 'all',
+      activeSupporterMaNV: null,
+      expandedRows: {}
+    };
+
+    /* ======================== INIT & DATA API ======================== */
+
+    window.addEventListener('DOMContentLoaded', function () {
+      initApiUrlFromEnv();
+      loadData(true);
+    });
+
+    function initApiUrlFromEnv() {
+      if (IS_GAS) {
+        const btn = document.getElementById('apiConfigBtn');
+        if (btn) btn.style.display = 'none';
+        return;
+      }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramApi = (params.get('api') || '').trim();
+        if (paramApi && /^https:\/\/script\.google\.com\//i.test(paramApi)) {
+          localStorage.setItem(API_URL_STORAGE_KEY, paramApi);
+          state.apiUrl = paramApi;
+          return;
+        }
+        state.apiUrl = (localStorage.getItem(API_URL_STORAGE_KEY) || '').trim();
+      } catch (e) {
+        state.apiUrl = '';
+      }
+    }
+
+    function openApiModal() {
+      const input = document.getElementById('apiUrlInput');
+      input.value = state.apiUrl || '';
+      updateShareApiLinkUi(state.apiUrl || '');
+      document.getElementById('apiModal').classList.add('open');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.remove('open');
+    }
+
+    function updateShareApiLinkUi(url) {
+      const wrap = document.getElementById('shareLinkWrap');
+      const shareInput = document.getElementById('shareLinkInput');
+      if (url && window.location.protocol.indexOf('http') === 0) {
+        const base = window.location.origin + window.location.pathname;
+        shareInput.value = base + '?api=' + encodeURIComponent(url);
+        wrap.style.display = 'block';
+      } else {
+        wrap.style.display = 'none';
+      }
+    }
+
+    function copyShareApiLink() {
+      const input = document.getElementById('shareLinkInput');
+      input.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(input.value).then(function () {
+          showToast('Đã copy link chia sẻ kèm kết nối Google Sheet!', 'success');
+        });
+      } else {
+        document.execCommand('copy');
+        showToast('Đã copy link chia sẻ!', 'success');
+      }
+    }
+
+    function saveApiUrlAndConnect() {
+      const url = document.getElementById('apiUrlInput').value.trim();
+      if (!url) {
+        showToast('Vui lòng dán đường link Web App của Google Apps Script.', 'error');
+        return;
+      }
+      if (!/^https:\/\/script\.google\.com\//i.test(url)) {
+        showToast('Link phải bắt đầu bằng https://script.google.com/...', 'error');
+        return;
+      }
+      state.apiUrl = url;
+      localStorage.setItem(API_URL_STORAGE_KEY, url);
+      updateShareApiLinkUi(url);
+      closeApiModal();
+      loadData(true);
+    }
+
+    function disconnectApiUrl() {
+      state.apiUrl = '';
+      localStorage.removeItem(API_URL_STORAGE_KEY);
+      closeApiModal();
+      loadData(true);
+      showToast('Đã chuyển sang chế độ dùng thử dữ liệu mẫu.');
+    }
+
+    function callServer(fnName, args) {
+      return new Promise(function (resolve, reject) {
+        if (IS_GAS) {
+          const runner = google.script.run
+            .withSuccessHandler(resolve)
+            .withFailureHandler(function (err) {
+              reject(new Error(err && err.message ? err.message : String(err)));
+            });
+          runner[fnName].apply(runner, args || []);
+          return;
+        }
+
+        if (state.apiUrl) {
+          if (fnName === 'getInitialData') {
+            const sep = state.apiUrl.indexOf('?') === -1 ? '?' : '&';
+            fetch(state.apiUrl + sep + 'action=getInitialData&_t=' + Date.now(), {
+              method: 'GET',
+              redirect: 'follow'
+            })
+              .then(function (r) { return r.json(); })
+              .then(function (res) {
+                if (!res || res.ok === false) throw new Error((res && res.error) || 'Không đọc được dữ liệu từ Apps Script.');
+                resolve(res);
+              })
+              .catch(reject);
+            return;
+          }
+
+          let payload = { action: fnName };
+          if (fnName === 'saveDailyAttendance') {
+            payload.dateIso = args[0];
+            payload.records = args[1];
+          } else if (fnName === 'saveEmployee') {
+            payload.emp = args[0];
+          }
+
+          fetch(state.apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow'
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+              if (!res || res.ok === false) throw new Error((res && res.error) || 'Lưu dữ liệu thất bại.');
+              resolve(res);
+            })
+            .catch(reject);
+          return;
+        }
+
+        // Demo mode backed by localStorage
+        setTimeout(function () {
+          try {
+            resolve(mockServerCall(fnName, args || []));
+          } catch (e) {
+            reject(e);
+          }
+        }, 120);
+      });
+    }
+
+    function getPreviewStore() {
+      try {
+        const raw = localStorage.getItem(PREVIEW_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      const fresh = JSON.parse(JSON.stringify(PREVIEW_SEED_DATA));
+      localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    function savePreviewStore(store) {
+      localStorage.setItem(PREVIEW_STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function mockServerCall(fnName, args) {
+      const store = getPreviewStore();
+      if (fnName === 'getInitialData') {
+        return {
+          ok: true,
+          spreadsheetName: store.spreadsheetName,
+          spreadsheetUrl: store.spreadsheetUrl,
+          serverDate: getTodayIso(),
+          employees: store.employees,
+          attendance: store.attendance
+        };
+      }
+      if (fnName === 'saveDailyAttendance') {
+        const dateIso = args[0];
+        const records = args[1] || [];
+        const empMap = {};
+        store.employees.forEach(function (e) { empMap[e.maNV] = e.hoTen; });
+
+        // Remove existing rows for dateIso and replace cleanly
+        store.attendance = store.attendance.filter(function (a) { return a.date !== dateIso; });
+        records.forEach(function (r) {
+          store.attendance.push({
+            date: dateIso,
+            maNV: r.maNV,
+            hoTen: empMap[r.maNV] || '',
+            trangThai: r.trangThai,
+            nguoiHoTro: r.nguoiHoTro || '',
+            ghiChu: r.ghiChu || ''
+          });
+        });
+        savePreviewStore(store);
+        return {
+          ok: true,
+          spreadsheetName: store.spreadsheetName,
+          spreadsheetUrl: store.spreadsheetUrl,
+          serverDate: getTodayIso(),
+          employees: store.employees,
+          attendance: store.attendance,
+          savedCount: records.length
+        };
+      }
+      if (fnName === 'saveEmployee') {
+        const emp = args[0];
+        const orig = String(emp.originalMaNV || '').trim();
+        const maNV = String(emp.maNV || '').trim();
+        if (!maNV || !emp.hoTen) throw new Error('Mã NV và Họ và tên là bắt buộc.');
+
+        const dupIdx = store.employees.findIndex(function (e) { return e.maNV === maNV; });
+        const origIdx = orig ? store.employees.findIndex(function (e) { return e.maNV === orig; }) : -1;
+
+        if (origIdx === -1 && dupIdx !== -1) throw new Error('Mã NV "' + maNV + '" đã tồn tại.');
+        if (origIdx !== -1 && dupIdx !== -1 && dupIdx !== origIdx) throw new Error('Mã NV "' + maNV + '" bị trùng.');
+
+        const record = {
+          maNV: maNV,
+          hoTen: String(emp.hoTen).trim().toUpperCase(),
+          phongBan: String(emp.phongBan || '').trim(),
+          chucVu: String(emp.chucVu || '').trim(),
+          sdt: String(emp.sdt || '').trim(),
+          email: String(emp.email || '').trim(),
+          ngayVaoLam: String(emp.ngayVaoLam || '').trim(),
+          trangThai: String(emp.trangThai || 'Đang làm').trim(),
+          ghiChu: String(emp.ghiChu || '').trim()
+        };
+
+        if (origIdx !== -1) store.employees[origIdx] = record;
+        else store.employees.push(record);
+
+        savePreviewStore(store);
+        return {
+          ok: true,
+          spreadsheetName: store.spreadsheetName,
+          spreadsheetUrl: store.spreadsheetUrl,
+          serverDate: getTodayIso(),
+          employees: store.employees,
+          attendance: store.attendance
+        };
+      }
+      throw new Error('Hàm không hỗ trợ: ' + fnName);
+    }
+
+    function resetPreviewData() {
+      if (!confirm('Khôi phục dữ liệu xem trước về đúng trạng thái ban đầu của Google Sheet?')) return;
+      localStorage.removeItem(PREVIEW_STORAGE_KEY);
+      loadData(true);
+      showToast('Đã khôi phục dữ liệu gốc từ Google Sheet.', 'success');
+    }
+
+    function loadData(isFirstLoad) {
+      setLoading(true, 'Đang tải dữ liệu từ Google Sheet...');
+      callServer('getInitialData')
+        .then(function (data) {
+          applyServerData(data, isFirstLoad);
+          setLoading(false);
+        })
+        .catch(function (err) {
+          setLoading(false);
+          showToast('Lỗi tải dữ liệu: ' + err.message, 'error');
+        });
+    }
+
+    function reloadData() {
+      if (state.isDirty && !confirm('Bạn có thay đổi chưa lưu. Tải lại sẽ bỏ các thay đổi này?')) return;
+      loadData(false);
+    }
+
+    function applyServerData(data, isFirstLoad) {
+      state.spreadsheetName = data.spreadsheetName || 'Chấm công Kho';
+      state.spreadsheetUrl = data.spreadsheetUrl || '';
+      state.employees = data.employees || [];
+      state.attendance = data.attendance || [];
+
+      // Header connection indicator
+      const statusEl = document.getElementById('connectionStatus');
+      const demoBanner = document.getElementById('demoBanner');
+      if (IS_GAS || state.apiUrl) {
+        statusEl.innerHTML = '<span class="status-dot live"></span><span>Đồng bộ trực tiếp Google Sheet • ' + escapeHtml(state.spreadsheetName) + '</span>';
+        document.getElementById('resetDemoBtn').style.display = 'none';
+        if (demoBanner) demoBanner.style.display = 'none';
+      } else {
+        statusEl.innerHTML = '<span class="status-dot demo"></span><span>Chế độ dùng thử (chưa kết nối Google Sheet)</span>';
+        document.getElementById('resetDemoBtn').style.display = 'inline-flex';
+        if (demoBanner) demoBanner.style.display = 'block';
+      }
+
+      const openSheetBtn = document.getElementById('openSheetBtn');
+      if (state.spreadsheetUrl) {
+        openSheetBtn.href = state.spreadsheetUrl;
+        openSheetBtn.style.display = 'inline-flex';
+      } else {
+        openSheetBtn.style.display = 'none';
+      }
+
+      document.getElementById('empCountBadge').textContent = state.employees.length;
+      document.getElementById('dayCountBadge').textContent = getUniqueDates().length;
+      document.getElementById('mEmpCountBadge').textContent = state.employees.length;
+      document.getElementById('mDayCountBadge').textContent = getUniqueDates().length;
+
+      populateFilterOptions();
+
+      if (isFirstLoad || !state.selectedDate) {
+        state.selectedDate = data.serverDate || getTodayIso();
+      }
+      document.getElementById('attDateInput').value = state.selectedDate;
+
+      buildDraftForDate(state.selectedDate);
+      renderAttendanceTable();
+      renderEmployeesTable();
+      renderSummaryTab();
+    }
+
+    /* ======================== ATTENDANCE LOGIC ======================== */
+
+    function getActiveEmployeesForDate(dateIso) {
+      // Bao gồm tất cả nhân sự trừ "Nghỉ việc" (trừ khi đã có lịch sử chấm công ngày đó)
+      const recordedIds = {};
+      state.attendance.forEach(function (a) {
+        if (a.date === dateIso) recordedIds[a.maNV] = true;
+      });
+      return state.employees.filter(function (e) {
+        return e.trangThai !== 'Nghỉ việc' || recordedIds[e.maNV];
+      });
+    }
+
+    function getLatestAttendanceByEmp(beforeDateIso) {
+      const latest = {};
+      const sorted = state.attendance.slice().sort(function (a, b) {
+        return b.date.localeCompare(a.date);
+      });
+      for (let i = 0; i < sorted.length; i++) {
+        const rec = sorted[i];
+        if (beforeDateIso && rec.date >= beforeDateIso) continue;
+        if (!latest[rec.maNV]) latest[rec.maNV] = rec;
+      }
+      return latest;
+    }
+
+    function buildDraftForDate(dateIso) {
+      const existing = {};
+      let foundCount = 0;
+      state.attendance.forEach(function (a) {
+        if (a.date === dateIso) {
+          existing[a.maNV] = a;
+          foundCount++;
+        }
+      });
+
+      state.dateAlreadySaved = foundCount > 0;
+      state.draftRecords = {};
+
+      const activeEmps = getActiveEmployeesForDate(dateIso);
+      const prevByEmp = getLatestAttendanceByEmp(dateIso);
+
+      activeEmps.forEach(function (emp) {
+        if (existing[emp.maNV]) {
+          state.draftRecords[emp.maNV] = {
+            maNV: emp.maNV,
+            trangThai: existing[emp.maNV].trangThai === 'Nghỉ' ? 'Nghỉ' : 'Đi làm',
+            nguoiHoTro: existing[emp.maNV].nguoiHoTro || '',
+            ghiChu: existing[emp.maNV].ghiChu || ''
+          };
+        } else {
+          // Ngày mới: tự động đánh dấu Nghỉ cho người đang "Nghỉ chế độ" (VD: nghỉ thai sản)
+          const isLongLeave = normalizeStr(emp.trangThai).indexOf('nghi che do') !== -1;
+          const prevRec = prevByEmp[emp.maNV];
+          state.draftRecords[emp.maNV] = {
+            maNV: emp.maNV,
+            trangThai: isLongLeave ? 'Nghỉ' : 'Đi làm',
+            nguoiHoTro: isLongLeave && prevRec ? (prevRec.nguoiHoTro || '') : '',
+            ghiChu: isLongLeave ? (emp.ghiChu || (prevRec ? prevRec.ghiChu : 'nghỉ chế độ')) : ''
+          };
+        }
+      });
+
+      setDirty(false);
+      updateDateHeaderUi();
+    }
+
+    function updateDateHeaderUi() {
+      document.getElementById('attDateFriendly').textContent = formatFriendlyDate(state.selectedDate);
+      const pill = document.getElementById('dateSavedPill');
+      if (state.dateAlreadySaved) {
+        pill.className = 'pill pill-success';
+        pill.textContent = '✓ Đã lưu trên Sheet';
+      } else {
+        pill.className = 'pill pill-info';
+        pill.textContent = '✨ Ngày mới (chưa lưu)';
+      }
+    }
+
+    function setDirty(flag) {
+      state.isDirty = flag;
+      document.getElementById('dirtyPill').style.display = flag ? 'inline-flex' : 'none';
+      document.getElementById('discardBtn').style.display = flag ? 'inline-flex' : 'none';
+      updateSaveBarVisibility();
+    }
+
+    function updateSaveBarVisibility() {
+      const saveBar = document.getElementById('saveBar');
+      const shouldShow = state.activeTab === 'attendance' && (state.isDirty || !state.dateAlreadySaved);
+      if (shouldShow) {
+        saveBar.classList.add('visible');
+        document.getElementById('saveBarTitle').textContent = state.isDirty
+          ? 'Bạn có thay đổi chấm công chưa lưu (' + formatDmy(state.selectedDate) + ')'
+          : 'Ngày ' + formatDmy(state.selectedDate) + ' chưa được lưu vào Google Sheet';
+      } else {
+        saveBar.classList.remove('visible');
+      }
+    }
+
+    function onDateChange(newDate) {
+      if (!newDate) return;
+      if (state.isDirty && !confirm('Ngày hiện tại có thay đổi chưa lưu. Bạn muốn chuyển sang ngày ' + formatDmy(newDate) + '?')) {
+        document.getElementById('attDateInput').value = state.selectedDate;
+        return;
+      }
+      state.selectedDate = newDate;
+      buildDraftForDate(newDate);
+      renderAttendanceTable();
+    }
+
+    function shiftDate(deltaDays) {
+      const parts = state.selectedDate.split('-').map(Number);
+      const d = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      const iso = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      document.getElementById('attDateInput').value = iso;
+      onDateChange(iso);
+    }
+
+    function goToday() {
+      const today = getTodayIso();
+      document.getElementById('attDateInput').value = today;
+      onDateChange(today);
+    }
+
+    function setAttStatusFilter(val, btn) {
+      state.attStatusFilter = val;
+      document.querySelectorAll('.filter-chips .chip-btn').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+      renderAttendanceTable();
+    }
+
+    function toggleAttendanceStatus(maNV, status) {
+      const rec = state.draftRecords[maNV];
+      if (!rec || rec.trangThai === status) return;
+      rec.trangThai = status;
+
+      // Nếu chuyển sang Nghỉ và chưa có ghi chú, gợi ý theo ghi chú của nhân viên (nếu có)
+      if (status === 'Nghỉ' && !rec.ghiChu) {
+        const emp = state.employees.find(function (e) { return e.maNV === maNV; });
+        if (emp && emp.ghiChu) rec.ghiChu = emp.ghiChu;
+      }
+      setDirty(true);
+      renderAttendanceTable();
+    }
+
+    function updateDraftField(maNV, field, value) {
+      const rec = state.draftRecords[maNV];
+      if (!rec) return;
+      rec[field] = value;
+      setDirty(true);
+      updateAttendanceKpis();
+    }
+
+    function setReasonPreset(maNV, reason) {
+      const rec = state.draftRecords[maNV];
+      if (!rec) return;
+      rec.ghiChu = reason;
+      setDirty(true);
+      renderAttendanceTable();
+    }
+
+    function markAllWorking() {
+      Object.keys(state.draftRecords).forEach(function (maNV) {
+        const emp = state.employees.find(function (e) { return e.maNV === maNV; });
+        const isLongLeave = emp && normalizeStr(emp.trangThai).indexOf('nghi che do') !== -1;
+        if (!isLongLeave) {
+          state.draftRecords[maNV].trangThai = 'Đi làm';
+          state.draftRecords[maNV].nguoiHoTro = '';
+          state.draftRecords[maNV].ghiChu = '';
+        }
+      });
+      setDirty(true);
+      renderAttendanceTable();
+      showToast('Đã đặt nhân sự đang làm về "Đi làm" (giữ nguyên người đang nghỉ chế độ).');
+    }
+
+    function copyLastRecordedDay() {
+      const dates = getUniqueDates().filter(function (d) { return d !== state.selectedDate; });
+      if (dates.length === 0) {
+        showToast('Chưa có ngày chấm công trước đó để sao chép.', 'error');
+        return;
+      }
+      const sourceDate = dates[0];
+      const map = {};
+      state.attendance.forEach(function (a) {
+        if (a.date === sourceDate) map[a.maNV] = a;
+      });
+      Object.keys(state.draftRecords).forEach(function (maNV) {
+        if (map[maNV]) {
+          state.draftRecords[maNV].trangThai = map[maNV].trangThai === 'Nghỉ' ? 'Nghỉ' : 'Đi làm';
+          state.draftRecords[maNV].nguoiHoTro = map[maNV].nguoiHoTro || '';
+          state.draftRecords[maNV].ghiChu = map[maNV].ghiChu || '';
+        }
+      });
+      setDirty(true);
+      renderAttendanceTable();
+      showToast('Đã sao chép chấm công từ ngày ' + formatDmy(sourceDate) + '. Nhớ bấm Lưu!', 'success');
+    }
+
+    function discardChanges() {
+      buildDraftForDate(state.selectedDate);
+      renderAttendanceTable();
+      showToast('Đã hủy các thay đổi chưa lưu.');
+    }
+
+    function saveCurrentAttendance() {
+      const activeEmps = getActiveEmployeesForDate(state.selectedDate);
+      const records = activeEmps.map(function (emp) {
+        const rec = state.draftRecords[emp.maNV] || { maNV: emp.maNV, trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' };
+        return {
+          maNV: emp.maNV,
+          trangThai: rec.trangThai,
+          nguoiHoTro: rec.nguoiHoTro || '',
+          ghiChu: rec.ghiChu || ''
+        };
+      });
+
+      setLoading(true, 'Đang lưu chấm công ngày ' + formatDmy(state.selectedDate) + ' lên Google Sheet...');
+      callServer('saveDailyAttendance', [state.selectedDate, records])
+        .then(function (data) {
+          applyServerData(data, false);
+          setLoading(false);
+          showToast('Đã lưu chấm công ngày ' + formatDmy(state.selectedDate) + ' (' + records.length + ' nhân sự)!', 'success');
+        })
+        .catch(function (err) {
+          setLoading(false);
+          showToast('Lưu thất bại: ' + err.message, 'error');
+        });
+    }
+
+    function updateAttendanceKpis() {
+      const activeEmps = getActiveEmployeesForDate(state.selectedDate);
+      let work = 0, off = 0, supported = 0;
+
+      activeEmps.forEach(function (emp) {
+        const rec = state.draftRecords[emp.maNV];
+        if (rec && rec.trangThai === 'Nghỉ') {
+          off++;
+          if (rec.nguoiHoTro && rec.nguoiHoTro.trim()) supported++;
+        } else {
+          work++;
+        }
+      });
+
+      const total = activeEmps.length;
+      const rate = total > 0 ? ((work / total) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiWork').textContent = work;
+      document.getElementById('kpiOff').textContent = off;
+      document.getElementById('kpiSupportSub').textContent = off > 0
+        ? (supported + '/' + off + ' người đã có hỗ trợ')
+        : 'Không có người nghỉ';
+      document.getElementById('kpiRate').textContent = rate + '%';
+      document.getElementById('kpiDateSub').textContent = 'Ngày ' + formatDmy(state.selectedDate);
+    }
+
+    function renderAttendanceTable() {
+      updateAttendanceKpis();
+
+      const q = normalizeStr(document.getElementById('attSearch').value);
+      const dept = document.getElementById('attDeptFilter').value;
+      const sortOffFirst = document.getElementById('sortOffFirst').checked;
+
+      let list = getActiveEmployeesForDate(state.selectedDate).filter(function (emp) {
+        const rec = state.draftRecords[emp.maNV] || { trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' };
+        if (dept && emp.phongBan !== dept) return false;
+        if (state.attStatusFilter !== 'all' && rec.trangThai !== state.attStatusFilter) return false;
+        if (q) {
+          const hay = normalizeStr([emp.maNV, emp.hoTen, emp.phongBan, emp.chucVu, rec.nguoiHoTro, rec.ghiChu].join(' '));
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      if (sortOffFirst) {
+        list = list.slice().sort(function (a, b) {
+          const ra = (state.draftRecords[a.maNV] || {}).trangThai === 'Nghỉ' ? 0 : 1;
+          const rb = (state.draftRecords[b.maNV] || {}).trangThai === 'Nghỉ' ? 0 : 1;
+          return ra - rb;
+        });
+      }
+
+      const tbody = document.getElementById('attTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Không tìm thấy nhân viên phù hợp với bộ lọc.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(function (emp, idx) {
+        const rec = state.draftRecords[emp.maNV] || { maNV: emp.maNV, trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' };
+        const isOff = rec.trangThai === 'Nghỉ';
+        const statusBadge = emp.trangThai === 'Thử việc'
+          ? '<span class="pill pill-warning" style="padding:1px 7px;font-size:11px;">Thử việc</span>'
+          : (emp.trangThai === 'Nghỉ chế độ'
+            ? '<span class="pill pill-danger" style="padding:1px 7px;font-size:11px;">Nghỉ chế độ</span>'
+            : '');
+
+        const reasonChips = isOff
+          ? '<div class="quick-tags">' + REASON_PRESETS.slice(0, 4).map(function (r) {
+              return '<button type="button" class="quick-tag" onclick="setReasonPreset(\'' + escapeAttr(emp.maNV) + '\', \'' + escapeAttr(r) + '\')">' + escapeHtml(r) + '</button>';
+            }).join('') + '</div>'
+          : '';
+
+        const isCompactWork = !isOff && !rec.nguoiHoTro && !rec.ghiChu && !state.expandedRows[emp.maNV];
+
+        return '<tr class="' + (isOff ? 'row-off' : '') + (isCompactWork ? ' compact-work' : '') + '">'
+          + '<td class="col-idx" style="color:var(--text-muted);font-weight:600;">' + (idx + 1) + '</td>'
+          + '<td class="col-emp">'
+            + '<div class="emp-name">' + escapeHtml(emp.hoTen) + '</div>'
+            + '<div class="emp-meta">'
+              + '<span class="code-tag">' + escapeHtml(emp.maNV) + '</span>'
+              + '<span>' + escapeHtml(emp.phongBan) + (emp.chucVu ? ' · ' + escapeHtml(emp.chucVu) : '') + '</span>'
+              + statusBadge
+            + '</div>'
+          + '</td>'
+          + '<td class="col-status">'
+            + '<div class="seg-toggle">'
+              + '<button type="button" class="seg-btn ' + (!isOff ? 'active-work' : '') + '" onclick="toggleAttendanceStatus(\'' + escapeAttr(emp.maNV) + '\', \'Đi làm\')">✓ Đi làm</button>'
+              + '<button type="button" class="seg-btn ' + (isOff ? 'active-off' : '') + '" onclick="toggleAttendanceStatus(\'' + escapeAttr(emp.maNV) + '\', \'Nghỉ\')">✕ Nghỉ</button>'
+            + '</div>'
+            + '<button type="button" class="mobile-note-toggle" onclick="expandMobileRow(\'' + escapeAttr(emp.maNV) + '\')">+ Thêm ghi chú / hỗ trợ</button>'
+          + '</td>'
+          + '<td class="col-supporter" data-label="Người hỗ trợ công việc">'
+            + '<div class="cell-field">'
+              + '<div class="cell-input-row">'
+                + '<input type="text" class="cell-input ' + (isOff && !rec.nguoiHoTro ? 'empty-off' : '') + '" '
+                  + 'value="' + escapeAttr(rec.nguoiHoTro) + '" '
+                  + 'placeholder="' + (isOff ? 'Chọn hoặc nhập người hỗ trợ...' : '—') + '" '
+                  + 'oninput="updateDraftField(\'' + escapeAttr(emp.maNV) + '\', \'nguoiHoTro\', this.value)" />'
+                + '<button type="button" class="btn btn-sm" title="Chọn nhanh người hỗ trợ" onclick="openSupporterModal(\'' + escapeAttr(emp.maNV) + '\')">+ Chọn</button>'
+              + '</div>'
+            + '</div>'
+          + '</td>'
+          + '<td class="col-note" data-label="Ghi chú / Lý do nghỉ (Cột F)">'
+            + '<div class="cell-field">'
+              + '<input type="text" class="cell-input ' + (isOff && !rec.ghiChu ? 'empty-off' : '') + '" '
+                + 'value="' + escapeAttr(rec.ghiChu) + '" '
+                + 'placeholder="' + (isOff ? 'Nhập lý do nghỉ...' : 'Ghi chú (nếu có)...') + '" '
+                + 'oninput="updateDraftField(\'' + escapeAttr(emp.maNV) + '\', \'ghiChu\', this.value)" />'
+              + reasonChips
+            + '</div>'
+          + '</td>'
+        + '</tr>';
+      }).join('');
+    }
+
+    /* ======================== SUPPORTER PICKER MODAL ======================== */
+
+    function getShortHandle(emp) {
+      if (emp.email && emp.email.indexOf('@') !== -1) {
+        return emp.email.split('@')[0].trim();
+      }
+      const parts = emp.hoTen.trim().split(/\s+/);
+      return parts.length > 0 ? parts[parts.length - 1] : emp.hoTen;
+    }
+
+    function openSupporterModal(maNV) {
+      state.activeSupporterMaNV = maNV;
+      const emp = state.employees.find(function (e) { return e.maNV === maNV; });
+      const rec = state.draftRecords[maNV] || { nguoiHoTro: '' };
+
+      document.getElementById('supporterModalSub').textContent = emp
+        ? ('Hỗ trợ công việc cho: ' + emp.hoTen + ' (' + emp.chucVu + ')')
+        : '';
+      document.getElementById('supporterDraftInput').value = rec.nguoiHoTro || '';
+      document.getElementById('supporterSearch').value = '';
+      renderSupporterPicker();
+      document.getElementById('supporterModal').classList.add('open');
+    }
+
+    function closeSupporterModal() {
+      document.getElementById('supporterModal').classList.remove('open');
+      state.activeSupporterMaNV = null;
+    }
+
+    function parseTokens(str) {
+      return String(str || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    }
+
+    function toggleSupporterToken(token) {
+      const input = document.getElementById('supporterDraftInput');
+      const tokens = parseTokens(input.value);
+      const idx = tokens.findIndex(function (t) { return t.toLowerCase() === token.toLowerCase(); });
+      if (idx >= 0) tokens.splice(idx, 1);
+      else tokens.push(token);
+      input.value = tokens.join(', ');
+      renderSupporterPicker();
+    }
+
+    function renderSupporterPicker() {
+      const q = normalizeStr(document.getElementById('supporterSearch').value);
+      const selectedTokens = parseTokens(document.getElementById('supporterDraftInput').value)
+        .map(function (t) { return t.toLowerCase(); });
+
+      const candidates = state.employees.filter(function (e) {
+        if (e.maNV === state.activeSupporterMaNV) return false;
+        if (e.trangThai === 'Nghỉ việc') return false;
+        const rec = state.draftRecords[e.maNV];
+        if (rec && rec.trangThai === 'Nghỉ') return false;
+        if (q) {
+          const hay = normalizeStr(e.hoTen + ' ' + e.email + ' ' + e.chucVu + ' ' + e.phongBan);
+          return hay.indexOf(q) !== -1;
+        }
+        return true;
+      });
+
+      const grid = document.getElementById('supporterPickerGrid');
+      if (candidates.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1;color:var(--text-muted);font-size:13px;padding:12px;">Không có đồng nghiệp đang đi làm phù hợp.</div>';
+        return;
+      }
+
+      grid.innerHTML = candidates.map(function (e) {
+        const handle = getShortHandle(e);
+        const isSel = selectedTokens.indexOf(handle.toLowerCase()) !== -1;
+        return '<div class="picker-item ' + (isSel ? 'selected' : '') + '" onclick="toggleSupporterToken(\'' + escapeAttr(handle) + '\')">'
+          + '<div>'
+            + '<div style="font-size:12.5px;font-weight:700;">' + escapeHtml(e.hoTen) + '</div>'
+            + '<div style="font-size:11px;color:var(--text-muted);">' + escapeHtml(handle) + ' · ' + escapeHtml(e.chucVu) + '</div>'
+          + '</div>'
+          + '<span style="color:var(--primary);font-weight:700;">' + (isSel ? '✓' : '+') + '</span>'
+        + '</div>';
+      }).join('');
+    }
+
+    function applySupporterSelection() {
+      if (!state.activeSupporterMaNV) return;
+      const val = document.getElementById('supporterDraftInput').value.trim();
+      const rec = state.draftRecords[state.activeSupporterMaNV];
+      if (rec) {
+        rec.nguoiHoTro = val;
+        setDirty(true);
+      }
+      closeSupporterModal();
+      renderAttendanceTable();
+    }
+
+    /* ======================== ZALO REPORT MODAL ======================== */
+
+    function openReportModal() {
+      updateReportText();
+      document.getElementById('reportModal').classList.add('open');
+    }
+
+    function closeReportModal() {
+      document.getElementById('reportModal').classList.remove('open');
+    }
+
+    function updateReportText() {
+      const includeDept = document.getElementById('rptIncludeDept').checked;
+      const includeSupporter = document.getElementById('rptIncludeSupporter').checked;
+      const activeEmps = getActiveEmployeesForDate(state.selectedDate);
+
+      let work = 0;
+      const offList = [];
+
+      activeEmps.forEach(function (emp) {
+        const rec = state.draftRecords[emp.maNV] || { trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' };
+        if (rec.trangThai === 'Nghỉ') {
+          offList.push({ emp: emp, rec: rec });
+        } else {
+          work++;
+        }
+      });
+
+      const total = activeEmps.length;
+      const rate = total > 0 ? ((work / total) * 100).toFixed(1) : '0.0';
+      const lines = [
+        '📋 BÁO CÁO QUÂN SỐ KHO - ' + formatDmy(state.selectedDate),
+        '• Tổng nhân sự: ' + total,
+        '• Đi làm: ' + work + ' | Nghỉ: ' + offList.length + ' (' + rate + '%)'
+      ];
+
+      if (offList.length === 0) {
+        lines.push('', '✅ Hôm nay đủ 100% quân số, không có nhân sự nghỉ.');
+      } else {
+        lines.push('', '📌 Danh sách nghỉ (' + offList.length + '):');
+        offList.forEach(function (item, idx) {
+          let title = (idx + 1) + '. ' + item.emp.hoTen;
+          if (includeDept && item.emp.chucVu) {
+            title += ' (' + item.emp.chucVu + ')';
+          }
+          lines.push(title);
+          if (includeSupporter) {
+            if (item.rec.ghiChu) lines.push('   - Lý do: ' + item.rec.ghiChu);
+            lines.push('   - Hỗ trợ CV: ' + (item.rec.nguoiHoTro || 'Chưa phân công'));
+          }
+        });
+      }
+
+      document.getElementById('reportTextarea').value = lines.join('\n');
+    }
+
+    function copyReportToClipboard() {
+      const textarea = document.getElementById('reportTextarea');
+      textarea.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textarea.value)
+          .then(function () {
+            showToast('Đã copy báo cáo! Bạn có thể dán thẳng vào Zalo / Teams.', 'success');
+            closeReportModal();
+          })
+          .catch(function () {
+            document.execCommand('copy');
+            showToast('Đã copy báo cáo!', 'success');
+            closeReportModal();
+          });
+      } else {
+        document.execCommand('copy');
+        showToast('Đã copy báo cáo!', 'success');
+        closeReportModal();
+      }
+    }
+
+    /* ======================== TAB 2: EMPLOYEES ======================== */
+
+    function renderEmployeesTable() {
+      const q = normalizeStr(document.getElementById('empSearch').value);
+      const dept = document.getElementById('empDeptFilter').value;
+      const st = document.getElementById('empStatusFilter').value;
+
+      // KPIs
+      let active = 0, probation = 0, leave = 0, quit = 0;
+      state.employees.forEach(function (e) {
+        if (e.trangThai === 'Đang làm') active++;
+        else if (e.trangThai === 'Thử việc') probation++;
+        else if (e.trangThai === 'Nghỉ chế độ') leave++;
+        else quit++;
+      });
+
+      document.getElementById('empKpiGrid').innerHTML =
+        '<div class="kpi-card"><div><div class="kpi-label">Tổng nhân sự</div><div class="kpi-value">' + state.employees.length + '</div></div><div class="kpi-icon" style="background:#EBF3FA;color:#1F4E79;">👥</div></div>'
+        + '<div class="kpi-card"><div><div class="kpi-label">Đang làm</div><div class="kpi-value" style="color:var(--success);">' + active + '</div></div><div class="kpi-icon" style="background:var(--success-bg);color:var(--success);">💼</div></div>'
+        + '<div class="kpi-card"><div><div class="kpi-label">Thử việc</div><div class="kpi-value" style="color:var(--warning);">' + probation + '</div></div><div class="kpi-icon" style="background:var(--warning-bg);color:var(--warning);">🌱</div></div>'
+        + '<div class="kpi-card"><div><div class="kpi-label">Nghỉ chế độ / Khác</div><div class="kpi-value" style="color:var(--danger);">' + (leave + quit) + '</div></div><div class="kpi-icon" style="background:var(--danger-bg);color:var(--danger);">📌</div></div>';
+
+      const list = state.employees.filter(function (e) {
+        if (dept && e.phongBan !== dept) return false;
+        if (st && e.trangThai !== st) return false;
+        if (q) {
+          const hay = normalizeStr([e.maNV, e.hoTen, e.phongBan, e.chucVu, e.sdt, e.email, e.ghiChu].join(' '));
+          return hay.indexOf(q) !== -1;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('empTableBody');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Không tìm thấy nhân sự phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(function (e) {
+        let badgeCls = 'pill-success';
+        if (e.trangThai === 'Thử việc') badgeCls = 'pill-warning';
+        else if (e.trangThai === 'Nghỉ chế độ' || e.trangThai === 'Nghỉ việc') badgeCls = 'pill-danger';
+
+        const contactHtml = [
+          e.sdt ? '<a class="contact-link" href="tel:' + escapeAttr(e.sdt.split('/')[0].trim()) + '">📞 ' + escapeHtml(e.sdt) + '</a>' : '',
+          e.email ? '<a class="contact-link" href="mailto:' + escapeAttr(e.email) + '">✉️ ' + escapeHtml(e.email) + '</a>' : ''
+        ].filter(Boolean).join('<br>') || '<span style="color:var(--text-muted);">—</span>';
+
+        return '<tr>'
+          + '<td class="m-kv" data-label="Mã NV"><span class="code-tag">' + escapeHtml(e.maNV) + '</span></td>'
+          + '<td class="m-kv" data-label="Họ và tên"><div class="emp-name">' + escapeHtml(e.hoTen) + '</div></td>'
+          + '<td class="m-kv" data-label="Bộ phận"><div><div style="font-weight:600;">' + escapeHtml(e.phongBan) + '</div><div style="font-size:12px;color:var(--text-muted);">' + escapeHtml(e.chucVu) + '</div></div></td>'
+          + '<td class="m-kv" data-label="Liên hệ"><div>' + contactHtml + '</div></td>'
+          + '<td class="hide-mobile">' + (e.ngayVaoLam ? formatDmy(e.ngayVaoLam) : '—') + '</td>'
+          + '<td class="m-kv" data-label="Trạng thái"><span class="pill ' + badgeCls + '">' + escapeHtml(e.trangThai) + '</span></td>'
+          + '<td class="hide-mobile" style="color:var(--text-secondary);">' + escapeHtml(e.ghiChu || '—') + '</td>'
+          + '<td class="m-actions"><button class="btn btn-sm" onclick="openEmployeeModal(\'' + escapeAttr(e.maNV) + '\')">✏️ Sửa thông tin</button></td>'
+        + '</tr>';
+      }).join('');
+    }
+
+    function openEmployeeModal(maNV) {
+      const emp = maNV ? state.employees.find(function (e) { return e.maNV === maNV; }) : null;
+      document.getElementById('empModalTitle').textContent = emp ? ('✏️ Sửa nhân viên: ' + emp.hoTen) : '➕ Thêm nhân viên mới';
+      document.getElementById('empOriginalMaNV').value = emp ? emp.maNV : '';
+      document.getElementById('empMaNV').value = emp ? emp.maNV : '';
+      document.getElementById('empHoTen').value = emp ? emp.hoTen : '';
+      document.getElementById('empPhongBan').value = emp ? emp.phongBan : 'Kho';
+      document.getElementById('empChucVu').value = emp ? emp.chucVu : '';
+      document.getElementById('empSdt').value = emp ? emp.sdt : '';
+      document.getElementById('empEmail').value = emp ? emp.email : '';
+      document.getElementById('empNgayVaoLam').value = emp ? emp.ngayVaoLam : getTodayIso();
+      document.getElementById('empTrangThai').value = emp ? emp.trangThai : 'Đang làm';
+      document.getElementById('empGhiChu').value = emp ? emp.ghiChu : '';
+
+      document.getElementById('employeeModal').classList.add('open');
+    }
+
+    function closeEmployeeModal() {
+      document.getElementById('employeeModal').classList.remove('open');
+    }
+
+    function submitEmployeeForm() {
+      const payload = {
+        originalMaNV: document.getElementById('empOriginalMaNV').value.trim(),
+        maNV: document.getElementById('empMaNV').value.trim(),
+        hoTen: document.getElementById('empHoTen').value.trim(),
+        phongBan: document.getElementById('empPhongBan').value.trim(),
+        chucVu: document.getElementById('empChucVu').value.trim(),
+        sdt: document.getElementById('empSdt').value.trim(),
+        email: document.getElementById('empEmail').value.trim(),
+        ngayVaoLam: document.getElementById('empNgayVaoLam').value.trim(),
+        trangThai: document.getElementById('empTrangThai').value.trim(),
+        ghiChu: document.getElementById('empGhiChu').value.trim()
+      };
+
+      if (!payload.maNV || !payload.hoTen) {
+        showToast('Vui lòng nhập đầy đủ Mã NV và Họ và tên.', 'error');
+        return;
+      }
+
+      setLoading(true, 'Đang lưu thông tin nhân sự...');
+      callServer('saveEmployee', [payload])
+        .then(function (data) {
+          closeEmployeeModal();
+          applyServerData(data, false);
+          setLoading(false);
+          showToast('Đã lưu nhân viên ' + payload.hoTen.toUpperCase() + '!', 'success');
+        })
+        .catch(function (err) {
+          setLoading(false);
+          showToast('Lỗi lưu nhân sự: ' + err.message, 'error');
+        });
+    }
+
+    /* ======================== TAB 3: SUMMARY & HISTORY ======================== */
+
+    function getUniqueDates() {
+      const set = {};
+      state.attendance.forEach(function (a) {
+        if (a.date) set[a.date] = true;
+      });
+      return Object.keys(set).sort(function (a, b) { return b.localeCompare(a); });
+    }
+
+    function renderSummaryTab() {
+      const monthSel = document.getElementById('summaryMonthFilter');
+      const curMonth = monthSel.value;
+
+      const months = {};
+      state.attendance.forEach(function (a) {
+        if (a.date && a.date.length >= 7) months[a.date.slice(0, 7)] = true;
+      });
+      const monthList = Object.keys(months).sort().reverse();
+      monthSel.innerHTML = '<option value="">Tất cả các tháng</option>' + monthList.map(function (m) {
+        const p = m.split('-');
+        return '<option value="' + m + '"' + (m === curMonth ? ' selected' : '') + '>Tháng ' + p[1] + '/' + p[0] + '</option>';
+      }).join('');
+
+      const selectedMonth = monthSel.value;
+      const dates = getUniqueDates().filter(function (d) {
+        return !selectedMonth || d.indexOf(selectedMonth) === 0;
+      });
+
+      const tbody = document.getElementById('dailySummaryBody');
+      if (dates.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Chưa có dữ liệu chấm công trong khoảng thời gian này.</td></tr>';
+      } else {
+        tbody.innerHTML = dates.map(function (d) {
+          const rows = state.attendance.filter(function (a) { return a.date === d; });
+          const work = rows.filter(function (r) { return r.trangThai === 'Đi làm'; }).length;
+          const offRows = rows.filter(function (r) { return r.trangThai === 'Nghỉ'; });
+          const off = offRows.length;
+          const total = work + off;
+          const pct = total > 0 ? Math.round((work / total) * 100) : 0;
+
+          const offDetails = offRows.length === 0
+            ? '<span style="color:var(--success);font-weight:600;">Đủ quân số</span>'
+            : offRows.map(function (r) {
+                const extra = [r.ghiChu, r.nguoiHoTro ? ('Hỗ trợ: ' + r.nguoiHoTro) : ''].filter(Boolean).join(' · ');
+                return '<div style="margin-bottom:3px;"><strong>' + escapeHtml(r.hoTen || r.maNV) + '</strong>'
+                  + (extra ? ' <span style="color:var(--text-muted);font-size:12px;">(' + escapeHtml(extra) + ')</span>' : '')
+                  + '</div>';
+              }).join('');
+
+          return '<tr>'
+            + '<td class="m-kv" data-label="Ngày" style="font-weight:700;color:var(--primary);"><span>' + formatDmy(d) + '</span></td>'
+            + '<td class="m-kv" data-label="Đi làm"><span class="pill pill-success">' + work + '</span></td>'
+            + '<td class="m-kv" data-label="Nghỉ"><span class="pill ' + (off > 0 ? 'pill-danger' : 'pill-neutral') + '">' + off + '</span></td>'
+            + '<td class="m-kv" data-label="Chuyên cần"><div><div class="ratio-bar"><div class="ratio-fill" style="width:' + pct + '%;"></div></div><strong>' + pct + '%</strong></div></td>'
+            + '<td class="m-kv" data-label="Người nghỉ"><div>' + offDetails + '</div></td>'
+            + '<td class="m-actions"><button class="btn btn-sm btn-soft-primary" onclick="jumpToDate(\'' + d + '\')">✏️ Mở ngày này</button></td>'
+          + '</tr>';
+        }).join('');
+      }
+
+      renderEmployeeStats();
+    }
+
+    function renderEmployeeStats() {
+      const selectedMonth = document.getElementById('summaryMonthFilter').value;
+      const q = normalizeStr(document.getElementById('empStatSearch').value);
+      const filteredAtt = state.attendance.filter(function (a) {
+        return !selectedMonth || (a.date && a.date.indexOf(selectedMonth) === 0);
+      });
+
+      const stats = {};
+      state.employees.forEach(function (e) {
+        stats[e.maNV] = { emp: e, work: 0, off: 0, offDays: [] };
+      });
+
+      filteredAtt.forEach(function (a) {
+        if (!stats[a.maNV]) {
+          stats[a.maNV] = {
+            emp: { maNV: a.maNV, hoTen: a.hoTen || a.maNV, phongBan: '', chucVu: '' },
+            work: 0, off: 0, offDays: []
+          };
+        }
+        if (a.trangThai === 'Nghỉ') {
+          stats[a.maNV].off++;
+          stats[a.maNV].offDays.push(formatDmy(a.date) + (a.ghiChu ? ' (' + a.ghiChu + ')' : ''));
+        } else {
+          stats[a.maNV].work++;
+        }
+      });
+
+      const rows = Object.keys(stats).map(function (k) { return stats[k]; }).filter(function (s) {
+        if (!q) return true;
+        return normalizeStr(s.emp.maNV + ' ' + s.emp.hoTen + ' ' + s.emp.phongBan + ' ' + s.emp.chucVu).indexOf(q) !== -1;
+      }).sort(function (a, b) {
+        return b.off - a.off || a.emp.hoTen.localeCompare(b.emp.hoTen);
+      });
+
+      const tbody = document.getElementById('empStatsBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Không có dữ liệu phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function (s) {
+        const total = s.work + s.off;
+        const pct = total > 0 ? Math.round((s.work / total) * 100) + '%' : '—';
+        return '<tr>'
+          + '<td class="m-kv" data-label="Mã NV"><span class="code-tag">' + escapeHtml(s.emp.maNV) + '</span></td>'
+          + '<td class="m-kv" data-label="Họ và tên"><span class="emp-name">' + escapeHtml(s.emp.hoTen) + '</span></td>'
+          + '<td class="hide-mobile" style="color:var(--text-secondary);">' + escapeHtml([s.emp.phongBan, s.emp.chucVu].filter(Boolean).join(' · ')) + '</td>'
+          + '<td class="m-kv" data-label="Đi làm"><strong style="color:var(--success);">' + s.work + '</strong></td>'
+          + '<td class="m-kv" data-label="Nghỉ"><strong style="color:' + (s.off > 0 ? 'var(--danger)' : 'var(--text-muted)') + ';">' + s.off + '</strong></td>'
+          + '<td class="m-kv" data-label="Chuyên cần"><strong>' + pct + '</strong></td>'
+          + '<td class="m-kv" data-label="Ngày nghỉ"><span style="font-size:12.5px;color:var(--text-secondary);">' + (s.offDays.length ? escapeHtml(s.offDays.join('; ')) : '—') + '</span></td>'
+        + '</tr>';
+      }).join('');
+    }
+
+    function jumpToDate(dateIso) {
+      switchTab('attendance');
+      document.getElementById('attDateInput').value = dateIso;
+      onDateChange(dateIso);
+    }
+
+    /* ======================== CSV EXPORTS ======================== */
+
+    function exportAttendanceCsv() {
+      const selectedMonth = document.getElementById('summaryMonthFilter').value;
+      const rows = state.attendance.filter(function (a) {
+        return !selectedMonth || (a.date && a.date.indexOf(selectedMonth) === 0);
+      });
+      const headers = ['Ngày', 'Mã NV', 'Họ và tên', 'Trạng thái', 'Người hỗ trợ công việc', 'Ghi chú'];
+      const data = rows.map(function (r) {
+        return [formatDmy(r.date), r.maNV, r.hoTen, r.trangThai, r.nguoiHoTro, r.ghiChu];
+      });
+      downloadCsv('ChamCong_' + (selectedMonth || 'TatCa') + '.csv', headers, data);
+    }
+
+    function exportEmployeesCsv() {
+      const headers = ['Mã NV', 'Họ và tên', 'Phòng ban', 'Chức vụ', 'Số điện thoại', 'Email', 'Ngày vào làm', 'Trạng thái', 'Ghi chú'];
+      const data = state.employees.map(function (e) {
+        return [e.maNV, e.hoTen, e.phongBan, e.chucVu, e.sdt, e.email, formatDmy(e.ngayVaoLam), e.trangThai, e.ghiChu];
+      });
+      downloadCsv('NhanSu_Kho.csv', headers, data);
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const esc = function (v) {
+        const s = String(v == null ? '' : v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const csv = '\uFEFF' + [headers].concat(rows).map(function (r) {
+        return r.map(esc).join(',');
+      }).join('\r\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Đã tải file ' + filename, 'success');
+    }
+
+    /* ======================== UTILITIES ======================== */
+
+    function expandMobileRow(maNV) {
+      state.expandedRows[maNV] = true;
+      renderAttendanceTable();
+    }
+
+    function toggleMobilePreview() {
+      const active = document.body.classList.toggle('force-mobile');
+      const btn = document.getElementById('mobileToggleBtn');
+      if (btn) btn.textContent = active ? '🖥️ Bản Desktop' : '📱 Bản Mobile';
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-tab, .m-nav-btn').forEach(function (btn) {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(function (p) {
+        p.classList.toggle('active', p.id === 'tab-' + tabName);
+      });
+      updateSaveBarVisibility();
+      if (tabName === 'summary') renderSummaryTab();
+      if (tabName === 'employees') renderEmployeesTable();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function populateFilterOptions() {
+      const depts = {};
+      const roles = {};
+      state.employees.forEach(function (e) {
+        if (e.phongBan) depts[e.phongBan] = true;
+        if (e.chucVu) roles[e.chucVu] = true;
+      });
+      const deptList = Object.keys(depts).sort();
+      const roleList = Object.keys(roles).sort();
+
+      ['attDeptFilter', 'empDeptFilter'].forEach(function (id) {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">Tất cả phòng ban</option>' + deptList.map(function (d) {
+          return '<option value="' + escapeAttr(d) + '"' + (d === prev ? ' selected' : '') + '>' + escapeHtml(d) + '</option>';
+        }).join('');
+      });
+
+      document.getElementById('deptList').innerHTML = deptList.map(function (d) {
+        return '<option value="' + escapeAttr(d) + '"></option>';
+      }).join('');
+      document.getElementById('roleList').innerHTML = roleList.map(function (r) {
+        return '<option value="' + escapeAttr(r) + '"></option>';
+      }).join('');
+    }
+
+    function getTodayIso() {
+      const d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+
+    function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+    function formatDmy(iso) {
+      if (!iso) return '';
+      const p = iso.split('-');
+      return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
+    }
+
+    function formatFriendlyDate(iso) {
+      if (!iso) return '';
+      const p = iso.split('-').map(Number);
+      const d = new Date(p[0], p[1] - 1, p[2]);
+      const days = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      return days[d.getDay()] + ', ' + formatDmy(iso);
+    }
+
+    function normalizeStr(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
+
+    function setLoading(show, text) {
+      const el = document.getElementById('loadingOverlay');
+      if (text) document.getElementById('loadingText').textContent = text;
+      el.classList.toggle('show', !!show);
+    }
+
+    function showToast(msg, type) {
+      const wrap = document.getElementById('toastWrap');
+      const div = document.createElement('div');
+      div.className = 'toast ' + (type || '');
+      div.textContent = msg;
+      wrap.appendChild(div);
+      setTimeout(function () {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s';
+        setTimeout(function () { div.remove(); }, 260);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
