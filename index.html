@@ -1476,6 +1476,7 @@
     const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
     const PREVIEW_STORAGE_KEY = 'kho_cham_cong_demo_v2';
     const API_URL_STORAGE_KEY = 'kho_cham_cong_api_url_v1';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbx_zN7gJKZY2jxJ3NeYZ9Dj8ZH1OrcniPkyXEOWCFJCxOHvejy0eiXf2qYgwh8fNnROgw/exec';
 
     const REASON_PRESETS = [
       'Nghỉ phép',
@@ -1546,16 +1547,21 @@
           state.apiUrl = paramApi;
           return;
         }
-        state.apiUrl = (localStorage.getItem(API_URL_STORAGE_KEY) || '').trim();
+        const saved = (localStorage.getItem(API_URL_STORAGE_KEY) || '').trim();
+        if (saved === '__DEMO__') {
+          state.apiUrl = '';
+        } else {
+          state.apiUrl = saved || DEFAULT_API_URL;
+        }
       } catch (e) {
-        state.apiUrl = '';
+        state.apiUrl = DEFAULT_API_URL;
       }
     }
 
     function openApiModal() {
       const input = document.getElementById('apiUrlInput');
-      input.value = state.apiUrl || '';
-      updateShareApiLinkUi(state.apiUrl || '');
+      input.value = state.apiUrl || DEFAULT_API_URL;
+      updateShareApiLinkUi(state.apiUrl || DEFAULT_API_URL);
       document.getElementById('apiModal').classList.add('open');
     }
 
@@ -1607,7 +1613,7 @@
 
     function disconnectApiUrl() {
       state.apiUrl = '';
-      localStorage.removeItem(API_URL_STORAGE_KEY);
+      localStorage.setItem(API_URL_STORAGE_KEY, '__DEMO__');
       closeApiModal();
       loadData(true);
       showToast('Đã chuyển sang chế độ dùng thử dữ liệu mẫu.');
