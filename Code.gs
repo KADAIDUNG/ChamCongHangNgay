@@ -3,10 +3,19 @@
  * Tích hợp trực tiếp 2 chiều với Google Sheet (NhanSu, ChamCong, TongHop)
  */
 
+const SPREADSHEET_ID = ''; // Nếu chạy Apps Script độc lập (standalone), điền ID Google Sheet vào đây
 const SHEET_NHAN_SU = 'NhanSu';
 const SHEET_CHAM_CONG = 'ChamCong';
 const SHEET_TONG_HOP = 'TongHop';
 const TIMEZONE = 'Asia/Ho_Chi_Minh';
+
+function getSpreadsheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet() || (SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : null);
+  if (!ss) {
+    throw new Error('Không tìm thấy Google Sheet. Hãy gắn script vào Sheet hoặc cấu hình SPREADSHEET_ID.');
+  }
+  return ss;
+}
 
 /**
  * Xử lý HTTP GET:
@@ -84,8 +93,6 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('📋 Chấm Công Kho')
     .addItem('Mở phần mềm chấm công', 'openAppDialog')
-    .addSeparator()
-    .addItem('Chuẩn hóa cột Ghi chú (G → F)', 'normalizeNotesColumnUi')
     .addToUi();
 }
 
@@ -103,7 +110,7 @@ function openAppDialog() {
  * Tải toàn bộ dữ liệu NhanSu và ChamCong cho giao diện
  */
 function getInitialData() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet_();
   const nsSheet = ss.getSheetByName(SHEET_NHAN_SU);
   const ccSheet = ss.getSheetByName(SHEET_CHAM_CONG);
 
@@ -149,7 +156,7 @@ function getInitialData() {
   const attendance = [];
   const ccLastRow = getTrueLastRow_(ccSheet, 2);
   if (ccLastRow >= 2) {
-    const ccCols = Math.min(ccSheet.getMaxColumns(), Math.max(6, ccSheet.getLastColumn()));
+    const ccCols = Math.min(ccSheet.getMaxColumns(), Math.max(7, ccSheet.getLastColumn()));
     const ccValues = ccSheet.getRange(2, 1, ccLastRow - 1, ccCols).getValues();
     const ccDisplay = ccSheet.getRange(2, 1, ccLastRow - 1, ccCols).getDisplayValues();
 
@@ -158,11 +165,8 @@ function getInitialData() {
       const maNV = String(ccDisplay[i][1] || ccValues[i][1] || '').trim();
       if (!dateIso || !maNV) continue;
 
-      const noteF = String(ccDisplay[i][5] || '').trim();
-      const noteG = ccCols >= 7 ? String(ccDisplay[i][6] || '').trim() : '';
-      const mergedNote = noteF && noteG && noteF !== noteG
-        ? noteF + ' | ' + noteG
-        : (noteF || noteG);
+      const ghiChu = String(ccDisplay[i][5] || '').trim();
+      const congViec = ccCols >= 7 ? String(ccDisplay[i][6] || '').trim() : '';
 
       attendance.push({
         rowIndex: i + 2,
@@ -171,7 +175,8 @@ function getInitialData() {
         hoTen: String(ccDisplay[i][2] || empNameMap[maNV] || '').trim(),
         trangThai: String(ccDisplay[i][3] || 'Đi làm').trim(),
         nguoiHoTro: String(ccDisplay[i][4] || '').trim(),
-        ghiChu: mergedNote
+        ghiChu: ghiChu,
+        congViec: congViec
       });
     }
   }
@@ -191,7 +196,7 @@ function getInitialData() {
  * - Cập nhật tại chỗ nếu đã có dòng cho (Ngày, Mã NV)
  * - Thêm mới ở cuối nếu chưa có
  * - TUYỆT ĐỐI KHÔNG ghi đè cột C (Họ và tên) để giữ nguyên công thức ARRAYFORMULA VLOOKUP
- * - Ghi chuẩn Ghi chú vào cột F và dọn cột G nếu còn sót
+ * - Ghi Trạng thái (D), Người hỗ trợ (E), Ghi chú (F), Công việc (G)
  */
 function saveDailyAttendance(dateIso, records) {
   if (!dateIso || !Array.isArray(records) || records.length === 0) {
@@ -202,7 +207,7 @@ function saveDailyAttendance(dateIso, records) {
   lock.waitLock(15000);
 
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getSpreadsheet_();
     const ccSheet = ss.getSheetByName(SHEET_CHAM_CONG);
     const nsSheet = ss.getSheetByName(SHEET_NHAN_SU);
     if (!ccSheet || !nsSheet) {
@@ -214,12 +219,19 @@ function saveDailyAttendance(dateIso, records) {
       throw new Error('Định dạng ngày không hợp lệ: ' + dateIso);
     }
 
+    // Đảm bảo tab ChamCong có đủ 7 cột và tiêu đề cột G là "Công việc"
+    if (ccSheet.getMaxColumns() < 7) {
+      ccSheet.insertColumnsAfter(ccSheet.getMaxColumns(), 7 - ccSheet.getMaxColumns());
+    }
+    if (!String(ccSheet.getRange(1, 7).getDisplayValue() || '').trim()) {
+      ccSheet.getRange(1, 7).setValue('Công việc');
+    }
+
     // Kiểm tra kiểu dữ liệu Mã NV trong NhanSu để VLOOKUP khớp 100%
     const numericIdSet = getNumericEmployeeIdSet_(nsSheet);
 
     const lastRow = getTrueLastRow_(ccSheet, 2);
-    const hasColG = ccSheet.getMaxColumns() >= 7;
-    const writeWidth = hasColG ? 4 : 3;
+    const writeWidth = 4; // D: Trạng thái, E: Người hỗ trợ, F: Ghi chú, G: Công việc
     const existingRowByMaNV = {};
 
     if (lastRow >= 2) {
@@ -245,7 +257,8 @@ function saveDailyAttendance(dateIso, records) {
       const trangThai = String(rec.trangThai || 'Đi làm').trim();
       const nguoiHoTro = String(rec.nguoiHoTro || '').trim();
       const ghiChu = String(rec.ghiChu || '').trim();
-      const defRow = hasColG ? [trangThai, nguoiHoTro, ghiChu, ''] : [trangThai, nguoiHoTro, ghiChu];
+      const congViec = String(rec.congViec || '').trim();
+      const defRow = [trangThai, nguoiHoTro, ghiChu, congViec];
 
       const existingRow = existingRowByMaNV[maNVStr];
       if (existingRow) {
@@ -317,7 +330,7 @@ function saveEmployee(emp) {
   lock.waitLock(15000);
 
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = getSpreadsheet_();
     const nsSheet = ss.getSheetByName(SHEET_NHAN_SU);
     if (!nsSheet) {
       throw new Error('Không tìm thấy tab NhanSu.');
@@ -390,47 +403,14 @@ function saveEmployee(emp) {
 }
 
 /**
- * Chuẩn hóa các ô Ghi chú bị lệch từ cột G sang cột F ở tab ChamCong
+ * Giữ lại hàm tương thích ngược: cột G hiện dùng cho cột "Công việc", không gộp sang cột F.
  */
 function normalizeNotesColumn() {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const ccSheet = ss.getSheetByName(SHEET_CHAM_CONG);
-    if (!ccSheet) {
-      throw new Error('Không tìm thấy tab ChamCong.');
-    }
-
-    const lastRow = getTrueLastRow_(ccSheet, 2);
-    if (lastRow < 2 || ccSheet.getMaxColumns() < 7) {
-      return { ok: true, movedCount: 0 };
-    }
-
-    const rangeFG = ccSheet.getRange(2, 6, lastRow - 1, 2);
-    const values = rangeFG.getValues();
-    let movedCount = 0;
-
-    for (let i = 0; i < values.length; i++) {
-      const fVal = String(values[i][0] || '').trim();
-      const gVal = String(values[i][1] || '').trim();
-      if (gVal) {
-        values[i][0] = fVal && fVal !== gVal ? (fVal + ' | ' + gVal) : gVal;
-        values[i][1] = '';
-        movedCount++;
-      }
-    }
-
-    if (movedCount > 0) {
-      rangeFG.setValues(values);
-      SpreadsheetApp.flush();
-    }
-
-    return { ok: true, movedCount: movedCount };
-  } finally {
-    lock.releaseLock();
-  }
+  return {
+    ok: true,
+    movedCount: 0,
+    message: 'Cột G hiện là cột Công việc nên không thực hiện gộp vào cột F.'
+  };
 }
 
 /**

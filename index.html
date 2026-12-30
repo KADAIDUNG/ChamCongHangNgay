@@ -879,8 +879,10 @@
       table.mobile-cards td.col-status { margin-bottom: 8px; }
       table.mobile-cards td.col-status .seg-toggle { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
       table.mobile-cards td.col-status .seg-btn { padding: 9px 10px; font-size: 13.5px; text-align: center; }
+      table.mobile-cards td.col-task,
       table.mobile-cards td.col-supporter,
       table.mobile-cards td.col-note { margin-top: 8px; }
+      table.mobile-cards td.col-task::before,
       table.mobile-cards td.col-supporter::before,
       table.mobile-cards td.col-note::before {
         content: attr(data-label);
@@ -966,8 +968,10 @@
     body.force-mobile table.mobile-cards td.col-status { margin-bottom: 8px; }
     body.force-mobile table.mobile-cards td.col-status .seg-toggle { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
     body.force-mobile table.mobile-cards td.col-status .seg-btn { padding: 9px 10px; font-size: 13.5px; text-align: center; }
+    body.force-mobile table.mobile-cards td.col-task,
     body.force-mobile table.mobile-cards td.col-supporter,
     body.force-mobile table.mobile-cards td.col-note { margin-top: 8px; }
+    body.force-mobile table.mobile-cards td.col-task::before,
     body.force-mobile table.mobile-cards td.col-supporter::before,
     body.force-mobile table.mobile-cards td.col-note::before {
       content: attr(data-label); display: block; font-size: 11px; font-weight: 700;
@@ -1119,7 +1123,7 @@
         <div class="toolbar">
           <div class="toolbar-left">
             <input type="text" id="attSearch" class="input search-input"
-              placeholder="🔍 Tìm tên, mã NV, chức vụ, hỗ trợ..." oninput="renderAttendanceTable()" />
+              placeholder="🔍 Tìm tên, mã NV, công việc, hỗ trợ..." oninput="renderAttendanceTable()" />
             <select id="attDeptFilter" class="select" onchange="renderAttendanceTable()">
               <option value="">Tất cả phòng ban</option>
             </select>
@@ -1144,8 +1148,9 @@
                 <th style="width:48px;">#</th>
                 <th>Nhân viên</th>
                 <th style="width:170px;">Trạng thái</th>
+                <th>Công việc</th>
                 <th>Người hỗ trợ công việc</th>
-                <th>Ghi chú / Lý do nghỉ (Cột F)</th>
+                <th>Ghi chú / Lý do nghỉ</th>
               </tr>
             </thead>
             <tbody id="attTableBody"></tbody>
@@ -1501,12 +1506,12 @@
         { maNV: '600006', hoTen: 'HOÀNG THANH PHONG', phongBan: 'PHÒNG KH & ĐPSX', chucVu: 'Lái xe Nâng', sdt: '0900000006', email: '', ngayVaoLam: '2025-09-17', trangThai: 'Đang làm', ghiChu: '' }
       ],
       attendance: [
-        { date: getTodayIso(), maNV: '100001', hoTen: 'NGUYỄN VĂN AN', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' },
-        { date: getTodayIso(), maNV: '600002', hoTen: 'TRẦN MINH BÌNH', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' },
-        { date: getTodayIso(), maNV: '600003', hoTen: 'LÊ THỊ CẨM', trangThai: 'Nghỉ', nguoiHoTro: 'dungph', ghiChu: 'nghỉ thai sản' },
-        { date: getTodayIso(), maNV: '600004', hoTen: 'PHẠM HOÀNG DŨNG', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' },
-        { date: getTodayIso(), maNV: '600005', hoTen: 'VÕ QUỐC EM', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' },
-        { date: getTodayIso(), maNV: '600006', hoTen: 'HOÀNG THANH PHONG', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' }
+        { date: getTodayIso(), maNV: '100001', hoTen: 'NGUYỄN VĂN AN', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '', congViec: 'Điều phối chung' },
+        { date: getTodayIso(), maNV: '600002', hoTen: 'TRẦN MINH BÌNH', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '', congViec: 'Kiểm kê nhập xuất' },
+        { date: getTodayIso(), maNV: '600003', hoTen: 'LÊ THỊ CẨM', trangThai: 'Nghỉ', nguoiHoTro: 'dungph', ghiChu: 'nghỉ thai sản', congViec: '' },
+        { date: getTodayIso(), maNV: '600004', hoTen: 'PHẠM HOÀNG DŨNG', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '', congViec: 'Nhập liệu chứng từ' },
+        { date: getTodayIso(), maNV: '600005', hoTen: 'VÕ QUỐC EM', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '', congViec: 'Soạn hàng xuất kho' },
+        { date: getTodayIso(), maNV: '600006', hoTen: 'HOÀNG THANH PHONG', trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '', congViec: 'Lái xe nâng bốc xếp' }
       ]
     };
 
@@ -1722,7 +1727,8 @@
             hoTen: empMap[r.maNV] || '',
             trangThai: r.trangThai,
             nguoiHoTro: r.nguoiHoTro || '',
-            ghiChu: r.ghiChu || ''
+            ghiChu: r.ghiChu || '',
+            congViec: r.congViec || ''
           });
         });
         savePreviewStore(store);
@@ -1894,7 +1900,8 @@
             maNV: emp.maNV,
             trangThai: existing[emp.maNV].trangThai === 'Nghỉ' ? 'Nghỉ' : 'Đi làm',
             nguoiHoTro: existing[emp.maNV].nguoiHoTro || '',
-            ghiChu: existing[emp.maNV].ghiChu || ''
+            ghiChu: existing[emp.maNV].ghiChu || '',
+            congViec: existing[emp.maNV].congViec || ''
           };
         } else {
           // Ngày mới: tự động đánh dấu Nghỉ cho người đang "Nghỉ chế độ" (VD: nghỉ thai sản)
@@ -1904,7 +1911,8 @@
             maNV: emp.maNV,
             trangThai: isLongLeave ? 'Nghỉ' : 'Đi làm',
             nguoiHoTro: isLongLeave && prevRec ? (prevRec.nguoiHoTro || '') : '',
-            ghiChu: isLongLeave ? (emp.ghiChu || (prevRec ? prevRec.ghiChu : 'nghỉ chế độ')) : ''
+            ghiChu: isLongLeave ? (emp.ghiChu || (prevRec ? prevRec.ghiChu : 'nghỉ chế độ')) : '',
+            congViec: ''
           };
         }
       });
@@ -2039,6 +2047,7 @@
           state.draftRecords[maNV].trangThai = map[maNV].trangThai === 'Nghỉ' ? 'Nghỉ' : 'Đi làm';
           state.draftRecords[maNV].nguoiHoTro = map[maNV].nguoiHoTro || '';
           state.draftRecords[maNV].ghiChu = map[maNV].ghiChu || '';
+          state.draftRecords[maNV].congViec = map[maNV].congViec || '';
         }
       });
       setDirty(true);
@@ -2055,12 +2064,13 @@
     function saveCurrentAttendance() {
       const activeEmps = getActiveEmployeesForDate(state.selectedDate);
       const records = activeEmps.map(function (emp) {
-        const rec = state.draftRecords[emp.maNV] || { maNV: emp.maNV, trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' };
+        const rec = state.draftRecords[emp.maNV] || { maNV: emp.maNV, trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '', congViec: '' };
         return {
           maNV: emp.maNV,
           trangThai: rec.trangThai,
           nguoiHoTro: rec.nguoiHoTro || '',
-          ghiChu: rec.ghiChu || ''
+          ghiChu: rec.ghiChu || '',
+          congViec: rec.congViec || ''
         };
       });
 
@@ -2112,11 +2122,11 @@
       const sortOffFirst = document.getElementById('sortOffFirst').checked;
 
       let list = getActiveEmployeesForDate(state.selectedDate).filter(function (emp) {
-        const rec = state.draftRecords[emp.maNV] || { trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' };
+        const rec = state.draftRecords[emp.maNV] || { trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '', congViec: '' };
         if (dept && emp.phongBan !== dept) return false;
         if (state.attStatusFilter !== 'all' && rec.trangThai !== state.attStatusFilter) return false;
         if (q) {
-          const hay = normalizeStr([emp.maNV, emp.hoTen, emp.phongBan, emp.chucVu, rec.nguoiHoTro, rec.ghiChu].join(' '));
+          const hay = normalizeStr([emp.maNV, emp.hoTen, emp.phongBan, emp.chucVu, rec.congViec, rec.nguoiHoTro, rec.ghiChu].join(' '));
           if (hay.indexOf(q) === -1) return false;
         }
         return true;
@@ -2132,12 +2142,12 @@
 
       const tbody = document.getElementById('attTableBody');
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Không tìm thấy nhân viên phù hợp với bộ lọc.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Không tìm thấy nhân viên phù hợp với bộ lọc.</td></tr>';
         return;
       }
 
       tbody.innerHTML = list.map(function (emp, idx) {
-        const rec = state.draftRecords[emp.maNV] || { maNV: emp.maNV, trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '' };
+        const rec = state.draftRecords[emp.maNV] || { maNV: emp.maNV, trangThai: 'Đi làm', nguoiHoTro: '', ghiChu: '', congViec: '' };
         const isOff = rec.trangThai === 'Nghỉ';
         const statusBadge = emp.trangThai === 'Thử việc'
           ? '<span class="pill pill-warning" style="padding:1px 7px;font-size:11px;">Thử việc</span>'
@@ -2170,6 +2180,14 @@
             + '</div>'
             + '<button type="button" class="mobile-note-toggle" onclick="expandMobileRow(\'' + escapeAttr(emp.maNV) + '\')">+ Thêm ghi chú / hỗ trợ</button>'
           + '</td>'
+          + '<td class="col-task" data-label="Công việc">'
+            + '<div class="cell-field">'
+              + '<input type="text" class="cell-input" '
+                + 'value="' + escapeAttr(rec.congViec || '') + '" '
+                + 'placeholder="' + (isOff ? '—' : 'Nhập công việc cụ thể...') + '" '
+                + 'oninput="updateDraftField(\'' + escapeAttr(emp.maNV) + '\', \'congViec\', this.value)" />'
+            + '</div>'
+          + '</td>'
           + '<td class="col-supporter" data-label="Người hỗ trợ công việc">'
             + '<div class="cell-field">'
               + '<div class="cell-input-row">'
@@ -2181,7 +2199,7 @@
               + '</div>'
             + '</div>'
           + '</td>'
-          + '<td class="col-note" data-label="Ghi chú / Lý do nghỉ (Cột F)">'
+          + '<td class="col-note" data-label="Ghi chú / Lý do nghỉ">'
             + '<div class="cell-field">'
               + '<input type="text" class="cell-input ' + (isOff && !rec.ghiChu ? 'empty-off' : '') + '" '
                 + 'value="' + escapeAttr(rec.ghiChu) + '" '
@@ -2609,9 +2627,9 @@
       const rows = state.attendance.filter(function (a) {
         return !selectedMonth || (a.date && a.date.indexOf(selectedMonth) === 0);
       });
-      const headers = ['Ngày', 'Mã NV', 'Họ và tên', 'Trạng thái', 'Người hỗ trợ công việc', 'Ghi chú'];
+      const headers = ['Ngày', 'Mã NV', 'Họ và tên', 'Trạng thái', 'Người hỗ trợ công việc', 'Ghi chú', 'Công việc'];
       const data = rows.map(function (r) {
-        return [formatDmy(r.date), r.maNV, r.hoTen, r.trangThai, r.nguoiHoTro, r.ghiChu];
+        return [formatDmy(r.date), r.maNV, r.hoTen, r.trangThai, r.nguoiHoTro, r.ghiChu, r.congViec || ''];
       });
       downloadCsv('ChamCong_' + (selectedMonth || 'TatCa') + '.csv', headers, data);
     }
